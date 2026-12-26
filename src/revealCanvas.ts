@@ -73,7 +73,7 @@ void main(){
   float line = 1. - smoothstep(0., 1.4, abs(fract(f * 1.6) - .5) / (w * 1.6));
 
   vec2 unit = vec2((uv.x - .5) * uAspect, (1. - uv.y) - uEyeY) * uUnits + uLean * 10.;
-  float keep = uFade > 0. ? smoothstep(.36, .52, uv.y) : 1.;
+  float keep = uFade > 0. ? smoothstep(uFade + .025, max(uFade + .07, min(uFade + .185, .56)), uv.y) : 1.;
   vec4 a = face(uImgA, uFaceA, 1., unit) * keep * uLoaded;
   vec4 b = face(uImgB, uFaceB, uScaleB, unit) * keep * uLoaded;
   vec2 nameUv = vec2(uv.x, 1. - uv.y) - uLean * .006;
@@ -88,7 +88,7 @@ void main(){
 
 const STEP = 1 / 60;
 
-export function createRevealCanvas(canvas: HTMLCanvasElement, first: World, second: World, animate: boolean) {
+export function createRevealCanvas(canvas: HTMLCanvasElement, first: World, second: World, animate: boolean, copyTop: () => number = () => Infinity) {
   const gl = canvas.getContext("webgl", { alpha: false, antialias: false });
   if (!gl) return null;
 
@@ -158,6 +158,7 @@ export function createRevealCanvas(canvas: HTMLCanvasElement, first: World, seco
   }))).then(() => { ready = true; if (!animate) frame(0); }).catch(() => console.warn("Hero portraits failed to load"));
 
   let compact = false;
+  let nameLine = 0.335; // where the stacked name stands, from the bottom; the photo fades out just above it
   let units = 1150; // photo pixels spanned by the screen height
   const drawNames = () => {
     // Both names share one letter size, set by whichever needs the smaller
@@ -174,7 +175,10 @@ export function createRevealCanvas(canvas: HTMLCanvasElement, first: World, seco
         if (measure) { size = Math.min(size, fit(world.name, c.width * 0.88)); return; }
         font(size);
         x.textAlign = "center";
-        x.fillText(world.name, c.width / 2, c.height * 0.665);
+        // Never over the words below it, however short the browser bars leave the screen
+        const baseline = Math.min(c.height * 0.665, (copyTop() - 20) * (c.height / canvas.clientHeight));
+        nameLine = 1 - baseline / c.height;
+        x.fillText(world.name, c.width / 2, baseline);
       } else {
         // Half the name either side of the head
         // (set a little right of centre, where the hair is fuller)
@@ -267,7 +271,7 @@ export function createRevealCanvas(canvas: HTMLCanvasElement, first: World, seco
     gl.uniform1f(u("uTime"), clock);
     gl.uniform1f(u("uUnits"), units);
     gl.uniform1f(u("uEyeY"), eyeY());
-    gl.uniform1f(u("uFade"), compact ? 1 : 0);
+    gl.uniform1f(u("uFade"), compact ? nameLine : 0);
     gl.uniform1f(u("uLoaded"), loaded);
     gl.uniform2f(u("uLean"), lean[0], lean[1]);
     gl.uniform2f(u("uPx"), 1 / canvas.width, 1 / canvas.height);

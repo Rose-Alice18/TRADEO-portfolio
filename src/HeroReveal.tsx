@@ -38,7 +38,7 @@ export const HeroReveal = () => {
   useEffect(() => {
     const canvas = canvasRef.current, stage = stageRef.current;
     if (!canvas || !stage) return;
-    const reveal = createRevealCanvas(canvas, ROSELINE, TSATSU, !reduceMotion);
+    const reveal = createRevealCanvas(canvas, ROSELINE, TSATSU, !reduceMotion, () => copyRef.current?.offsetTop ?? Infinity);
     if (!reveal) { setNoWebgl(true); return; }
 
     let visible = true;
@@ -48,6 +48,7 @@ export const HeroReveal = () => {
     seen.observe(stage);
     const sized = new ResizeObserver(() => reveal.resize());
     sized.observe(canvas);
+    if (copyRef.current) sized.observe(copyRef.current);
 
     const onMove = (e: PointerEvent) => {
       const r = stage.getBoundingClientRect();

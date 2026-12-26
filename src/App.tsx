@@ -69,6 +69,7 @@ import { StoryFilm } from "./StoryFilm";
 import { StoryTimeline } from "./StoryTimeline";
 import { StoryEnding } from "./StoryEnding";
 import { SocialFan } from "./SocialFan";
+import { WorkReel } from "./WorkReel";
 import { VenturesRail } from "./VenturesRail";
 import { resetScroll, setScrollLocked, useSmoothScroll } from "./smoothScroll";
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
@@ -154,6 +155,16 @@ const DATA = {
   ],
   projects: [
     {
+      id: "saynest",
+      title: "SayNest",
+      category: "EdTech · Web App",
+      description: "A place to look up new words, hear how they're said, and keep them so they stick. Search by typing or speaking, or scan a page.",
+      image: "/images/work/saynest.webp",
+      link: "https://saynest.me",
+      year: "2026",
+      tech: ["TypeScript"]
+    },
+    {
       id: "laundry",
       title: "LaundroSphere",
       category: "Systems Design · Web App",
@@ -184,6 +195,26 @@ const DATA = {
       tech: ["Flutter", "AI", "Speech-to-Text"]
     },
     {
+      id: "pharmavault",
+      title: "PharmaVault",
+      category: "Systems Design · UML",
+      description: "Mobile pharmacy e-commerce system covering customer, pharmacist, and admin actors. Supply chain management, prescription handling, and customer medication management — fully documented with UML use case and flow diagrams.",
+      image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=1200",
+      link: "https://github.com/Rose-Alice18/PharmaVault-Mobile-App",
+      year: "2024",
+      tech: ["System Design", "UML"]
+    },
+    {
+      id: "fit-inspire",
+      title: "Fit Inspire",
+      category: "Mobile · HealthTech",
+      description: "Gym management and motivation app for admins, members, and trainers. Book trainers, log workouts, track progress, and stay consistent with personalised fitness goals — built to support healthier lifestyles through accountability.",
+      image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=1200",
+      link: "https://github.com/Rose-Alice18/Fit_Inspire_gym",
+      year: "2024",
+      tech: ["Flutter", "Firebase"]
+    },
+    {
       id: "doc-ai",
       title: "Doctor AI",
       category: "HealthTech · AI",
@@ -192,26 +223,6 @@ const DATA = {
       link: "https://github.com/Rose-Alice18/",
       year: "2024",
       tech: ["Python", "Speech-to-Text", "AI"]
-    },
-    {
-      id: "fit-inspire",
-      title: "Fit Inspire",
-      category: "Mobile · HealthTech",
-      description: "Gym management and motivation app for admins, members, and trainers. Book trainers, log workouts, track progress, and stay consistent with personalised fitness goals — built to support healthier lifestyles through accountability.",
-      image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=1200",
-      link: "https://github.com/Rose-Alice18/",
-      year: "2024",
-      tech: ["Flutter", "Firebase"]
-    },
-    {
-      id: "pharmavault",
-      title: "PharmaVault",
-      category: "Systems Design · UML",
-      description: "Mobile pharmacy e-commerce system covering customer, pharmacist, and admin actors. Supply chain management, prescription handling, and customer medication management — fully documented with UML use case and flow diagrams.",
-      image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=1200",
-      link: "https://github.com/Rose-Alice18/",
-      year: "2024",
-      tech: ["System Design", "UML"]
     },
     {
       id: "josephine",
@@ -249,7 +260,7 @@ const DATA = {
       category: "Frontend Development",
       description: "Full-featured recipe platform — Login, Sign Up, landing page, and a recipe feed with search and grid layout. Focused on solid semantic HTML structure and responsive CSS fundamentals.",
       image: "https://images.unsplash.com/photo-1466637574441-749b8f19452f?auto=format&fit=crop&q=80&w=1200",
-      link: "https://github.com/Rose-Alice18/",
+      link: "https://github.com/Rose-Alice18/Recipe_Sharing_Platform",
       year: "2023",
       tech: ["HTML", "CSS", "JavaScript"]
     }
@@ -1231,6 +1242,7 @@ const Home = () => {
 
 // Ventures as expanding accordion panels — hover a strip and it blooms open
 // while the others compress. A pattern used nowhere else on the site.
+
 const VenturesAccordion = () => {
   const [active, setActive] = useState(0);
   const [vErr, setVErr] = useState<Record<string, boolean>>({});
@@ -1373,425 +1385,11 @@ const VenturesAccordion = () => {
   );
 };
 
-const REEL_PROJECTS = DATA.projects.slice(0, 8);
-
 const Work = () => {
-  const reelRef = useRef<HTMLElement>(null);
-  const [filterCat, setFilterCat] = useState('All');
-  const categories = ['All', 'AI', 'HealthTech', 'Mobile', 'Systems Design', 'Blockchain', 'Frontend'];
-
-  useEffect(() => {
-    if (!reelRef.current) return;
-    const n = REEL_PROJECTS.length;
-
-    const ctx = gsap.context(() => {
-      const cards = gsap.utils.toArray<HTMLElement>('.reel-card');
-
-      // ── Camera fly-through (charlesleclerc.com style) ──
-      // Each card lives at depth z = index, offset laterally to alternating
-      // sides. A virtual camera dollies forward with scroll. Perspective
-      // projection: scale = FOCAL / (FOCAL + dz), and the lateral offset is
-      // projected by the same factor — so as a card approaches it grows AND
-      // slides out toward its own side, staying sharp and opaque, until it
-      // exits past the screen edge. Exactly the CL16 chapter transition.
-      const FOCAL = 0.85;                       // lower = more aggressive zoom
-      const vw = window.innerWidth;
-      const LANE = vw * 0.17;                   // dominant card centre offset from middle
-      const MAX_SCALE = 9;
-
-      let lastIdx = -1;
-
-      const render = (p: number) => {
-        cards.forEach((card, i) => {
-          const dz = i - p;                     // depth relative to camera
-          const side = i % 2 === 0 ? -1 : 1;    // alternate: left, right, left…
-
-          // Perspective projection — one formula for approach AND exit.
-          // dz > 0: far away (small, near centre). dz = 0: dominant, at its
-          // lane. dz < 0: passing the camera — grows huge and the projected
-          // lateral offset carries it off its own side of the screen.
-          const proj = FOCAL / Math.max(0.09, FOCAL + dz);
-          const scale = Math.min(MAX_SCALE, proj);
-          const x = side * LANE * scale;
-          const y = 26 * (dz > 0 ? Math.min(dz, 1.6) : 0); // previews sit slightly low
-
-          // Opacity: previews ease in from the distance; the outgoing card
-          // stays FULLY opaque while it flies past, only vanishing once it's
-          // essentially off-screen (like the reference — no blur, no early fade).
-          let opacity: number;
-          if (dz >= 0) {
-            opacity = Math.max(0, 1 - dz * 0.32);
-          } else {
-            const t = Math.min(1, -dz / 0.8);
-            opacity = t < 0.62 ? 1 : Math.max(0, 1 - (t - 0.62) / 0.3);
-          }
-
-          gsap.set(card, {
-            xPercent: -50, yPercent: -50,
-            x, y, scale, opacity,
-            zIndex: Math.round(200 - dz * 10),
-            visibility: opacity <= 0.015 ? 'hidden' : 'visible',
-            transformOrigin: 'center center',
-            force3D: true,
-          });
-        });
-
-        // Chapter labels — animate on change only
-        const idx = Math.min(n - 1, Math.max(0, Math.round(p)));
-        if (idx !== lastIdx) {
-          lastIdx = idx;
-          const proj = REEL_PROJECTS[idx];
-          const lb = reelRef.current?.querySelector('[data-reel-label]') as HTMLElement | null;
-          const sb = reelRef.current?.querySelector('[data-reel-sub]') as HTMLElement | null;
-          const nm = reelRef.current?.querySelector('[data-reel-num]') as HTMLElement | null;
-          if (lb) {
-            lb.textContent = proj.title;
-            gsap.fromTo(lb, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out', overwrite: 'auto' });
-          }
-          if (sb) {
-            sb.textContent = proj.category;
-            gsap.fromTo(sb, { opacity: 0 }, { opacity: 1, duration: 0.45, overwrite: 'auto' });
-          }
-          if (nm) nm.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
-        }
-
-        // Progress line
-        const bar = reelRef.current?.querySelector('[data-reel-progress]') as HTMLElement | null;
-        if (bar) gsap.set(bar, { scaleX: n > 1 ? p / (n - 1) : 1 });
-      };
-
-      render(0);
-
-      // Snap by distance from the card we last rested on, not by GSAP's
-      // last-moment direction, which Lenis's soft landing makes unreliable.
-      // Under NUDGE of a card settles back; beyond it carries on that way.
-      const NUDGE = 0.15;
-      let restingCard = 0;
-      const snapToCard = (progress: number) => {
-        const p = progress * (n - 1);
-        const moved = p - restingCard;
-        let target = restingCard;
-        if (Math.abs(moved) >= NUDGE) {
-          target = moved > 0 ? Math.ceil(p - NUDGE) : Math.floor(p + NUDGE);
-          target = Math.min(n - 1, Math.max(0, target));
-        }
-        // GSAP may ask, then abandon the snap: only record a card once we're on it
-        if (Math.abs(p - target) < 0.01) restingCard = target;
-        return target / (n - 1);
-      };
-
-      const st = ScrollTrigger.create({
-        trigger: reelRef.current,
-        pin: true,
-        anticipatePin: 1,
-        start: 'top top',
-        end: '+=' + Math.round(window.innerHeight * (n - 1) * 1.1),
-        scrub: 1.2,
-        snap: {
-          snapTo: snapToCard,
-          inertia: false,
-          onComplete: self => { restingCard = Math.round(self.progress * (n - 1)); },
-          duration: { min: 0.3, max: 0.8 },
-          ease: 'power2.inOut',
-          delay: 0.08,
-        },
-        onUpdate: self => render(self.progress * (n - 1)),
-        onLeave: () => { restingCard = n - 1; },
-        onLeaveBack: () => { restingCard = 0; },
-      });
-
-      // ── Auto-tour ──
-      // Demonstrate the fly-through on arrival; ANY user input (wheel, touch,
-      // key, click) instantly hands control back. scrollTo's autoKill also
-      // aborts the tween the moment the user scrolls on their own.
-      const badge = reelRef.current?.querySelector('[data-reel-autoplay]') as HTMLElement | null;
-      let tour: gsap.core.Tween | null = null;
-      let tourDone = false;
-
-      const endTour = () => {
-        tourDone = true;
-        if (tour) { tour.kill(); tour = null; }
-        if (badge) gsap.to(badge, { opacity: 0, y: 8, duration: 0.4, overwrite: 'auto' });
-        window.removeEventListener('wheel', endTour);
-        window.removeEventListener('touchstart', endTour);
-        window.removeEventListener('pointerdown', endTour);
-        window.removeEventListener('keydown', endTour);
-      };
-
-      const startTimer = setTimeout(() => {
-        if (tourDone || window.scrollY > 60) return;   // user already exploring — don't hijack
-        if (badge) gsap.fromTo(badge, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5 });
-        tour = gsap.to(window, {
-          scrollTo: { y: st.end, autoKill: true },
-          duration: (n - 1) * 3,
-          ease: 'power1.inOut',
-          delay: 0.6,
-          onComplete: endTour,
-          onInterrupt: endTour,
-        });
-      }, 1500);
-
-      window.addEventListener('wheel', endTour, { passive: true });
-      window.addEventListener('touchstart', endTour, { passive: true });
-      window.addEventListener('pointerdown', endTour);
-      window.addEventListener('keydown', endTour);
-
-      return () => { clearTimeout(startTimer); endTour(); };
-    }, reelRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  const filtered = filterCat === 'All'
-    ? DATA.projects
-    : DATA.projects.filter(p => p.category.toLowerCase().includes(filterCat.toLowerCase()));
-
   return (
     <PageTransition>
 
-      {/* ── CINEMATIC SCROLL REEL ── */}
-      <section ref={reelRef} className="relative w-full h-screen overflow-hidden"
-        style={{ background: '#05040f' }}>
-
-        {/* Very subtle tech texture */}
-        <img
-          src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=1920"
-          alt="" aria-hidden
-          className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-          style={{ opacity: 0.06, filter: 'saturate(0.1) blur(3px)' }}
-        />
-
-        {/* Dark overlay */}
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: 'linear-gradient(165deg,#05040f 0%,#090620 55%,#05040f 100%)' }} />
-
-        {/* Subtle centre glow */}
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse 50% 40% at 50% 55%, rgba(50,35,130,0.08), transparent 65%)' }} />
-
-        {/* Speed lines — thick brushstroke style like CL16 */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
-          {[
-            [9,  160, 410, 2.5, 0.040],
-            [15, 20,  280, 1.5, 0.025],
-            [20, 800, 1100, 3,  0.032],
-            [24, 300, 580, 2,   0.022],
-            [31, 60,  360, 4,   0.035],
-            [37, 700, 980, 2,   0.024],
-            [42, 180, 520, 1.5, 0.020],
-            [47, 900, 1200, 3,  0.030],
-            [53, 100, 400, 2,   0.026],
-            [58, 600, 920, 4,   0.038],
-            [63, 250, 580, 2,   0.022],
-            [68, 800, 1100, 1.5, 0.019],
-            [73, 40,  340, 3,   0.028],
-            [78, 500, 820, 2,   0.021],
-            [83, 150, 450, 1.5, 0.017],
-            [88, 700, 1050, 2.5, 0.024],
-            [93, 300, 620, 1.5, 0.016],
-          ].map(([yPct, x1Pct, x2Pct, strokeW, op], i) => (
-            <line key={i}
-              x1={x1Pct + '%'} y1={yPct + '%'}
-              x2={x2Pct + '%'} y2={yPct + '%'}
-              stroke="white" strokeWidth={strokeW} opacity={op}
-              strokeLinecap="round"
-            />
-          ))}
-        </svg>
-
-        {/* Top vignette */}
-        <div className="absolute inset-x-0 top-0 h-44 pointer-events-none z-20"
-          style={{ background: 'linear-gradient(to bottom,#05040f 0%,rgba(5,4,15,0.4) 70%,transparent 100%)' }} />
-        {/* Bottom vignette */}
-        <div className="absolute inset-x-0 bottom-0 h-52 pointer-events-none z-20"
-          style={{ background: 'linear-gradient(to top,#05040f 0%,rgba(5,4,15,0.5) 65%,transparent 100%)' }} />
-
-        {/* Ghost "Work." top-left — very faint */}
-        <div className="absolute top-24 left-10 md:left-14 z-10 pointer-events-none select-none">
-          <h1 className="font-display font-black leading-none"
-            style={{ fontSize: 'clamp(3rem,6.5vw,5.5rem)', color: 'rgba(255,255,255,0.03)', letterSpacing: '-0.04em' }}>
-            Work.
-          </h1>
-        </div>
-
-        {/* Chapter counter — top right, very faint */}
-        <div className="absolute top-8 right-10 md:right-14 z-30 pointer-events-none select-none">
-          <p data-reel-num className="font-mono font-bold tabular-nums"
-            style={{ fontSize: 'clamp(1.2rem,1.8vw,1.8rem)', color: 'rgba(255,255,255,0.04)', letterSpacing: '0.08em' }}>
-            01&nbsp;/&nbsp;{String(REEL_PROJECTS.length).padStart(2, '0')}
-          </p>
-        </div>
-
-        {/* ── PROJECT CARDS ──
-             All anchored at CSS left:50% top:50%.
-             GSAP x/y/scale separates them: LEFT dominant vs RIGHT dominant, alternating. */}
-        <div className="absolute inset-0 z-10">
-          {REEL_PROJECTS.map((proj, i) => (
-            <div
-              key={proj.id}
-              id={'rc-' + i}
-              className="reel-card absolute"
-              style={{ left: '50%', top: '50%', willChange: 'transform, opacity, filter' }}
-            >
-              {/* Card — portrait, large */}
-              <div
-                className="relative overflow-hidden"
-                style={{
-                  width: 'clamp(300px, 27vw, 440px)',
-                  height: 'clamp(400px, 36vw, 580px)',
-                  borderRadius: '12px',
-                  boxShadow: '0 30px 90px rgba(0,0,0,0.95), 0 0 0 1px rgba(255,255,255,0.07)',
-                }}
-              >
-                <img
-                  src={proj.image}
-                  alt={proj.title}
-                  className="w-full h-full object-cover"
-                  style={{ filter: 'brightness(0.6) saturate(0.8)' }}
-                />
-                {/* Gradient overlay */}
-                <div className="absolute inset-0" style={{
-                  background: 'linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.05) 50%, transparent 100%)'
-                }} />
-                {/* Card text */}
-                <div className="absolute bottom-0 left-0 right-0 p-5">
-                  <p style={{
-                    fontFamily: 'monospace', fontSize: '7px',
-                    textTransform: 'uppercase', letterSpacing: '0.15em',
-                    color: 'rgba(255,255,255,0.28)', marginBottom: '5px'
-                  }}>{proj.year}</p>
-                  <p className="font-display font-black text-white leading-tight"
-                    style={{ fontSize: 'clamp(0.85rem,1.1vw,1.05rem)' }}>
-                    {proj.title}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Auto-play badge — visible only while the tour runs */}
-        <div data-reel-autoplay
-          className="absolute top-24 left-1/2 -translate-x-1/2 z-30 pointer-events-none flex items-center gap-2.5 px-4 py-2 rounded-full"
-          style={{ opacity: 0, background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.1)', backdropFilter: 'blur(8px)' }}>
-          <span className="relative flex w-1.5 h-1.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-60" style={{ background: '#fff' }} />
-            <span className="relative inline-flex rounded-full w-1.5 h-1.5" style={{ background: '#fff' }} />
-          </span>
-          <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-white/50">Auto-playing · scroll to take control</span>
-        </div>
-
-        {/* Chapter progress line */}
-        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 pointer-events-none w-44 h-[2px] rounded-full overflow-hidden"
-          style={{ background: 'rgba(255,255,255,0.07)' }}>
-          <div data-reel-progress className="h-full w-full rounded-full origin-left"
-            style={{ background: 'rgba(255,255,255,0.45)', transform: 'scaleX(0)' }} />
-        </div>
-
-        {/* Bottom label — title + category */}
-        <div className="absolute bottom-12 left-0 right-0 flex flex-col items-center z-30 pointer-events-none select-none">
-          <p data-reel-sub style={{
-            fontFamily: 'monospace', fontSize: '8px',
-            textTransform: 'uppercase', letterSpacing: '0.6em',
-            color: 'rgba(255,255,255,0.18)', marginBottom: '7px'
-          }}>
-            {REEL_PROJECTS[0].category}
-          </p>
-          <p data-reel-label className="font-display font-black tracking-tight"
-            style={{ fontSize: 'clamp(1.4rem,2.6vw,2.4rem)', color: 'rgba(255,255,255,0.6)' }}>
-            {REEL_PROJECTS[0].title}
-          </p>
-        </div>
-
-        {/* Scroll cue — right edge */}
-        <div className="absolute right-8 md:right-12 top-1/2 -translate-y-1/2 z-30 pointer-events-none flex flex-col items-center gap-3">
-          <div className="h-10 w-px" style={{ background: 'rgba(255,255,255,0.07)' }} />
-          <p style={{
-            fontFamily: 'monospace', fontSize: '6.5px',
-            textTransform: 'uppercase', letterSpacing: '0.5em',
-            color: 'rgba(255,255,255,0.1)',
-            transform: 'rotate(90deg)', transformOrigin: 'center',
-            marginTop: '28px', whiteSpace: 'nowrap',
-          }}>scroll</p>
-        </div>
-      </section>
-
-      {/* ── ALL PROJECTS GRID ── */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12 py-20 md:py-24">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-14">
-          <div>
-            <p style={{ fontFamily:'monospace', fontSize:'8px', textTransform:'uppercase', letterSpacing:'0.55em', color:'rgba(255,255,255,0.25)', marginBottom:'12px' }}>
-              All Projects
-            </p>
-            <h2 className="text-4xl md:text-6xl font-display font-black tracking-tighter">
-              {DATA.projects.length} Works
-            </h2>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {categories.map(cat => (
-              <button key={cat} onClick={() => setFilterCat(cat)}
-                className="px-4 py-2 rounded-full border text-[10px] font-bold uppercase tracking-widest transition-all duration-300"
-                style={{
-                  background: filterCat === cat ? '#fff' : 'transparent',
-                  borderColor: filterCat === cat ? '#fff' : 'rgba(255,255,255,0.1)',
-                  color: filterCat === cat ? '#000' : 'rgba(255,255,255,0.38)',
-                }}>
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <AnimatePresence mode="wait">
-          <motion.div key={filterCat}
-            initial={{ opacity:0, y:14 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0 }} transition={{ duration:0.3 }}
-            className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-            {filtered.map((proj, i) => (
-              <motion.a key={proj.id} href={proj.link} target="_blank" rel="noreferrer"
-                initial={{ opacity:0, y:24 }} whileInView={{ opacity:1, y:0 }}
-                viewport={{ once:true }} transition={{ duration:0.5, delay:i*0.05 }}
-                whileHover={{ y:-6 }}
-                className="group rounded-[1.5rem] overflow-hidden border border-white/[0.06] hover:border-white/20 transition-colors duration-500 block"
-                style={{ background:'rgba(255,255,255,0.02)' }}>
-
-                {/* Image — bright, with floating chips */}
-                <div className="relative aspect-[16/10] overflow-hidden">
-                  <img src={proj.image} alt={proj.title}
-                    className="w-full h-full object-cover brightness-[0.85] group-hover:brightness-100 group-hover:scale-[1.05] transition-all duration-700" />
-                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0c0c0e] to-transparent" />
-                  <span className="absolute top-4 left-4 px-3 py-1 rounded-full text-[8px] font-bold uppercase tracking-[0.2em] text-white/75"
-                    style={{ background:'rgba(0,0,0,0.55)', backdropFilter:'blur(6px)', border:'1px solid rgba(255,255,255,0.12)' }}>
-                    {proj.category}
-                  </span>
-                  <span className="absolute top-4 right-4 px-2.5 py-1 rounded-md font-mono text-[9px] tabular-nums text-white/60"
-                    style={{ background:'rgba(0,0,0,0.5)', backdropFilter:'blur(6px)' }}>
-                    {proj.year}
-                  </span>
-                </div>
-
-                {/* Body — text on solid ground */}
-                <div className="p-6">
-                  <div className="flex items-center justify-between gap-3 mb-2">
-                    <h3 className="text-xl font-display font-black tracking-tight">{proj.title}</h3>
-                    <ArrowUpRight size={15}
-                      className="shrink-0 text-white/25 transition-all duration-300 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </div>
-                  <p className="text-xs leading-relaxed font-light line-clamp-2 mb-5" style={{ color:'rgba(255,255,255,0.4)' }}>
-                    {proj.description}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-4 border-t border-white/[0.05]">
-                    {((proj as any).tech as string[] | undefined)?.slice(0, 3).map((t: string) => (
-                      <span key={t} className="px-2.5 py-1 rounded-full border border-white/[0.08] font-mono text-[8px] uppercase tracking-[0.12em] text-white/35">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </motion.a>
-            ))}
-          </motion.div>
-        </AnimatePresence>
-      </div>
+      <WorkReel projects={DATA.projects} />
 
       {/* ── VENTURES ── */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12 pt-16 md:pt-20 pb-6 md:pb-8 border-t border-white/[0.05]">
