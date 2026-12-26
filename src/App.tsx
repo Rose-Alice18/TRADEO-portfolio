@@ -255,18 +255,18 @@ const DATA = {
     }
   ],
   stack: [
-    { name: "React", icon: SiReact },
-    { name: "Next.js", icon: SiNextdotjs },
-    { name: "TypeScript", icon: SiTypescript },
-    { name: "Python", icon: SiPython },
-    { name: "Flutter", icon: SiFlutter },
-    { name: "Node.js", icon: SiNodedotjs },
-    { name: "PostgreSQL", icon: SiPostgresql },
-    { name: "MySQL", icon: SiMysql },
-    { name: "Tailwind", icon: SiTailwindcss },
-    { name: "Figma", icon: SiFigma },
-    { name: "Docker", icon: SiDocker },
-    { name: "Git", icon: SiGit }
+    { name: "React", icon: SiReact, color: "#61DAFB" },
+    { name: "Next.js", icon: SiNextdotjs, color: "#FFFFFF" },
+    { name: "TypeScript", icon: SiTypescript, color: "#3178C6" },
+    { name: "Python", icon: SiPython, color: "#FFD43B" },
+    { name: "Flutter", icon: SiFlutter, color: "#54C5F8" },
+    { name: "Node.js", icon: SiNodedotjs, color: "#5FA04E" },
+    { name: "PostgreSQL", icon: SiPostgresql, color: "#4169E1" },
+    { name: "MySQL", icon: SiMysql, color: "#F29111" },
+    { name: "Tailwind", icon: SiTailwindcss, color: "#06B6D4" },
+    { name: "Figma", icon: SiFigma, color: "#F24E1E" },
+    { name: "Docker", icon: SiDocker, color: "#2496ED" },
+    { name: "Git", icon: SiGit, color: "#F05032" }
   ],
   research: {
     title: "Agent Mrika: A Multi-Agent System for Social Commerce Automation",
@@ -1189,11 +1189,11 @@ const Home = () => {
             className="flex gap-12 md:gap-24 whitespace-nowrap"
           >
             {[...DATA.stack, ...DATA.stack].map((item, i) => (
-              <div key={i} className="flex items-center gap-3 md:gap-6 group">
-                <div className="text-white/20 group-hover:text-white group-hover:scale-110 transition-all duration-500">
+              <div key={i} style={{ "--brand": item.color } as React.CSSProperties} className="flex items-center gap-3 md:gap-6 group">
+                <div className="text-white/20 group-hover:text-[var(--brand)] group-hover:scale-110 group-hover:drop-shadow-[0_0_14px_var(--brand)] transition-all duration-500">
                   <item.icon size={26} />
                 </div>
-                <span className="text-base md:text-xl font-display font-black tracking-tighter opacity-10 group-hover:opacity-100 transition-opacity uppercase">{item.name}</span>
+                <span className="text-base md:text-xl font-display font-black tracking-tighter text-white/10 group-hover:text-[var(--brand)] transition-colors duration-500 uppercase">{item.name}</span>
               </div>
             ))}
           </motion.div>
