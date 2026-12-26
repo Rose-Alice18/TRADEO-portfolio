@@ -1,0 +1,272 @@
+import React, { useEffect, useRef } from "react";
+import { useReducedMotion } from "motion/react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { createClothCurtain } from "./clothCurtain";
+import { scrollToElement } from "./smoothScroll";
+
+gsap.registerPlugin(ScrollTrigger);
+
+type RGB = [number, number, number];
+
+interface Chapter {
+  year: string;
+  line: string;     // one short line, the only big text on screen
+  detail: string;
+  background: string;
+  cloth: RGB;       // colour of the curtain that is pulled away to reveal this chapter
+  image?: string;   // leave out to show the year as the artwork
+  alias?: [string, string]; // finale layout: a name set behind and in front of a cut-out `image`
+}
+
+const photo = (id: string) => `https://res.cloudinary.com/dimixdrfu/image/upload/w_1100,c_limit,f_auto,q_auto/${id}`;
+
+// ── Edit the story here ──
+const CHAPTERS: Chapter[] = [
+  {
+    year: "The Story",
+    line: "Four years. A lifetime.",
+    detail: "From curious student in Ghana to AI researcher and founder. Here's how it happened.",
+    background: "#1b2740",
+    cloth: [0.62, 0.07, 0.13],
+    image: "/images/portrait.webp",
+  },
+  {
+    year: "2018",
+    line: "It began with science, and a love of making things.",
+    detail: "St. Rose's Senior High School. General Science, and Best Student in Creative Arts in 2021.",
+    background: "#173fb5",
+    cloth: [0.86, 0.6, 0.2],
+  },
+  {
+    year: "2022",
+    line: "Then Ashesi opened a door.",
+    detail: "Management Information Systems, as a Mastercard Foundation Scholar.",
+    background: "#4a1220",
+    cloth: [0.13, 0.3, 0.75],
+    image: photo("v1777663921/_6__1497_aegxhm.jpg"),
+  },
+  {
+    year: "2023",
+    line: "I learned to build around people.",
+    detail: "Wellbeing and inclusivity events with the Welfare Committee. Then Lettered Petals, where words bloom.",
+    background: "#a8284f",
+    cloth: [0.9, 0.82, 0.68],
+  },
+  {
+    year: "2024",
+    line: "So I built what I wished existed.",
+    detail: "FrɛDoctor, for people healthcare overlooks. PERPway, for students who can't count on the internet.",
+    background: "#0c5a41",
+    cloth: [0.66, 0.1, 0.27],
+  },
+  {
+    year: "2025",
+    line: "I taught agents to do the work.",
+    detail: "Agent Mrika: a multi-agent system for selling on WhatsApp, scoring 89.63% across six metrics.",
+    background: "#24163f",
+    cloth: [0.06, 0.42, 0.3],
+    image: photo("v1777663930/Professional_photo_wbytnz.jpg"),
+  },
+  {
+    year: "2026",
+    line: "What started as a dream is a launchpad.",
+    detail: "Agent Mrika goes to NCUR 2026, and I finish at Ashesi as a Mastercard Foundation Scholar.",
+    background: "#8a4a12",
+    cloth: [0.4, 0.2, 0.68],
+    image: "/images/portrait.webp",
+  },
+  {
+    year: "Mystique",
+    line: "Mystique_Rossie",
+    detail: "My creative, entrepreneurial, experimental side. Roseline Tsatsu is the scholar and developer. Mystique is what she builds.",
+    background: "#c4245c",
+    cloth: [0.13, 0.1, 0.17],
+    image: "/images/hero-mystique.webp",
+    alias: ["Mystique", "_Rossie"],
+  },
+];
+
+const LAST = CHAPTERS.length - 1;
+// Within each chapter-to-chapter step, the curtain travels between these points;
+// the scene rests on either side of them.
+const CURTAIN_START = 0.28;
+const CURTAIN_END = 0.9;
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+// The last scene: she stands between the two halves of her nickname
+const AliasScene = ({ chapter }: { chapter: Chapter }) => (
+  <div className="relative h-full w-full overflow-hidden text-white" style={{ background: chapter.background }}>
+    <div className="absolute inset-0"
+      style={{ background: "radial-gradient(70% 80% at 50% 45%, rgba(255,160,190,0.55), transparent 70%), linear-gradient(to top, rgba(40,0,20,0.55), transparent 45%)" }} />
+    <h2 className="sr-only">{chapter.line}</h2>
+    <div data-art aria-hidden className="absolute inset-0 will-change-transform select-none font-serif font-light tracking-tighter leading-none">
+      <span className="absolute inset-x-0 top-[16%] md:top-[14%] text-center text-[#ffd9e3]" style={{ fontSize: "min(21vw, 42vh)" }}>
+        {chapter.alias![0]}
+      </span>
+      <img src={chapter.image} alt="" className="absolute left-1/2 -translate-x-1/2 bottom-[20%] md:bottom-0 h-[52%] md:h-[74%] w-auto max-w-none" />
+      <span className="absolute inset-x-0 bottom-[25%] md:bottom-[9%] text-center md:pl-[26vw]" style={{ fontSize: "min(18vw, 31vh)" }}>
+        {chapter.alias![1]}
+      </span>
+    </div>
+    <div data-text className="absolute left-6 right-6 bottom-28 md:right-auto md:left-28 md:bottom-24 md:max-w-[17rem] xl:max-w-xs">
+      <p className="text-base md:text-lg leading-relaxed">{chapter.detail}</p>
+    </div>
+  </div>
+);
+
+const ChapterScene = ({ chapter, index }: { chapter: Chapter; index: number; key?: React.Key }) => {
+  if (chapter.alias) return <AliasScene chapter={chapter} />;
+  const Heading = index === 0 ? "h1" : "h2";
+  return (
+    <div className="relative h-full w-full overflow-hidden" style={{ background: chapter.background }}>
+      <div className="absolute inset-0"
+        style={{ background: "radial-gradient(90% 90% at 72% 35%, rgba(255,255,255,0.16), transparent 60%), linear-gradient(to top, rgba(0,0,0,0.4), transparent 55%)" }} />
+
+      <div className="relative h-full max-w-[1400px] mx-auto px-6 md:pl-28 md:pr-12 pt-28 pb-28 md:pb-24 flex flex-col md:grid md:grid-cols-12 gap-8 md:gap-10 md:items-center">
+        <div data-art className="order-1 md:order-2 md:col-span-6 flex-1 md:flex-none min-h-0 md:h-full flex items-center justify-center will-change-transform">
+          {chapter.image ? (
+            <img src={chapter.image} alt="Roseline Tsatsu"
+              className="h-full md:max-h-[74vh] aspect-[3/4] object-cover object-top rounded-t-full shadow-2xl" />
+          ) : (
+            <span aria-hidden className="font-serif leading-[0.82] tracking-tighter text-white/90 select-none"
+              style={{ fontSize: "clamp(7rem, min(24vw, 38vh), 24rem)" }}>
+              {chapter.year.slice(0, 2)}<br />{chapter.year.slice(2)}
+            </span>
+          )}
+        </div>
+        <div data-text className="order-2 md:order-1 md:col-span-6 text-white">
+          <p className="text-sm md:text-base mb-4 md:mb-6 text-white/75">{chapter.year}</p>
+          <Heading className="font-serif font-light tracking-tight leading-[1.02] text-balance text-[2.6rem] sm:text-6xl lg:text-7xl xl:text-[5.25rem]">
+            {chapter.line}
+          </Heading>
+          <p className="mt-5 md:mt-8 text-base md:text-lg leading-relaxed max-w-md text-white/80">{chapter.detail}</p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** The life story as full-screen scenes; scrolling pulls a cloth curtain between them. */
+export const StoryScenes = () => {
+  const reduceMotion = useReducedMotion();
+  const rootRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const canvas = canvasRef.current;
+    if (reduceMotion || !root || !canvas) return;
+
+    const curtain = createClothCurtain(canvas);
+    const scenes = gsap.utils.toArray<HTMLElement>("[data-scene]", root);
+    const arts = scenes.map(s => s.querySelector<HTMLElement>("[data-art]")!);
+    const texts = scenes.map(s => s.querySelector<HTMLElement>("[data-text]")!);
+    const ticks = gsap.utils.toArray<HTMLElement>("[data-tick]", root);
+
+    let position = 0;              // in chapters: 0 … LAST
+    const opening = { t: 0.5 };    // the curtain is closed on arrival, then drawn
+
+    const render = () => {
+      const step = Math.min(LAST - 1, Math.floor(position));
+      const scrollT = clamp01((position - step - CURTAIN_START) / (CURTAIN_END - CURTAIN_START));
+      const isOpening = opening.t < 1 && scrollT === 0;
+      const t = isOpening ? opening.t : scrollT;
+      const current = isOpening ? step : t < 0.5 ? step : step + 1;
+
+      scenes.forEach((scene, i) => {
+        scene.style.visibility = i === current ? "visible" : "hidden";
+      });
+      ticks.forEach((tick, i) => { tick.style.opacity = i === current ? "1" : "0.4"; });
+
+      // Text leaves ahead of the cloth, and settles in behind it
+      const leaving = t < 0.5 ? clamp01(t / 0.3) : 0;
+      const arriving = t >= 0.5 ? 1 - clamp01((t - 0.62) / 0.38) : 0;
+      const text = texts[current];
+      text.style.opacity = String(1 - Math.max(leaving, arriving));
+      text.style.transform = `translate3d(${-60 * leaving + 70 * arriving}px, 0, 0)`;
+      // The artwork is dragged a little with the cloth, then eases to rest
+      arts[current].style.transform = `translate3d(${-50 * leaving + 110 * arriving}px, 0, 0) scale(${1 + 0.06 * leaving + 0.12 * arriving})`;
+
+      const showing = t > 0 && t < 1;
+      canvas.style.visibility = showing ? "visible" : "hidden";
+      if (showing) curtain?.draw(t, CHAPTERS[isOpening ? current : step + 1].cloth);
+    };
+
+    // Never stop with the cloth over the page: finish the way the visitor was going
+    let restedAt = 0;
+    const snapTo = (progress: number) => {
+      const p = progress * LAST;
+      const step = Math.min(LAST - 1, Math.floor(p));
+      const within = p - step;
+      if (within <= CURTAIN_START || within >= CURTAIN_END) {
+        restedAt = p;
+        return progress;
+      }
+      return (p > restedAt ? step + 1 : step + CURTAIN_START / 2) / LAST;
+    };
+
+    const trigger = ScrollTrigger.create({
+      trigger: root,
+      pin: true,
+      start: "top top",
+      end: () => "+=" + Math.round(window.innerHeight * LAST * 1.5),
+      snap: { snapTo, inertia: false, delay: 0.05, duration: { min: 0.4, max: 1 }, ease: "power2.inOut",
+        onComplete: self => { restedAt = self.progress * LAST; } },
+      onUpdate: self => { position = self.progress * LAST; render(); },
+      onLeave: () => { restedAt = LAST; },
+      onLeaveBack: () => { restedAt = 0; },
+    });
+
+    const onResize = () => { curtain?.resize(); render(); };
+    const observer = new ResizeObserver(onResize);
+    observer.observe(canvas);
+    render();
+
+    // Wait for the site intro (first visit) or the page wipe to clear first
+    const delay = sessionStorage.getItem("ros-intro-seen") ? 0.7 : 3.3;
+    const draw = gsap.to(opening, { t: 1, delay, duration: 2, ease: "power1.inOut", onUpdate: render });
+
+    return () => {
+      draw.kill();
+      observer.disconnect();
+      trigger.kill();
+      curtain?.destroy();
+    };
+  }, [reduceMotion]);
+
+  if (reduceMotion) {
+    return (
+      <section aria-label="My story">
+        {CHAPTERS.map((c, i) => <div key={c.year} className="h-[100svh] min-h-[600px]"><ChapterScene chapter={c} index={i} /></div>)}
+      </section>
+    );
+  }
+
+  return (
+    <>
+      <section ref={rootRef} aria-label="My story" className="relative h-[100svh] w-full overflow-hidden bg-[#050505]">
+        {CHAPTERS.map((c, i) => (
+          <div key={c.year} data-scene className="absolute inset-0" style={{ visibility: i === 0 ? "visible" : "hidden" }}>
+            <ChapterScene chapter={c} index={i} />
+          </div>
+        ))}
+
+        <canvas ref={canvasRef} aria-hidden className="absolute inset-0 z-20 h-full w-full pointer-events-none" />
+
+        <div className="absolute bottom-8 right-6 md:right-12 z-30 flex items-center gap-6 text-white text-xs">
+          <div aria-hidden className="hidden md:flex gap-4 tabular-nums">
+            {CHAPTERS.map((c, i) => <span key={c.year} data-tick style={{ opacity: i === 0 ? 1 : 0.4 }}>{i === 0 ? "Start" : c.year}</span>)}
+          </div>
+          <button onClick={() => endRef.current && scrollToElement(endRef.current)}
+            className="underline underline-offset-4 decoration-white/40 hover:decoration-white py-2">
+            Skip to timeline
+          </button>
+        </div>
+      </section>
+      <div ref={endRef} />
+    </>
+  );
+};

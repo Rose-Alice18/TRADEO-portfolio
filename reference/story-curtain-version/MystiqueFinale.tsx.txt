@@ -1,0 +1,124 @@
+import React, { useEffect, useRef } from "react";
+import { useReducedMotion } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { createClothCurtain } from "./clothCurtain";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const TEXT = "My creative, entrepreneurial, experimental side. Roseline Tsatsu is the scholar and developer. Mystique is what she builds.";
+const LOVES = ["Audiobooks", "Piano", "Entrepreneurship for Africa", "AI for good", "The Ashesi community"];
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+interface Contact { email: string; linkedin: string; github: string }
+
+const SayHello = ({ email, linkedin, github }: Contact) => (
+  <div className="relative h-full overflow-hidden bg-[#1b1238]">
+    <div className="h-full max-w-[1500px] mx-auto px-6 landscape:px-[6.5vw] pt-28 landscape:pt-0 pb-28 landscape:pb-0 grid landscape:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-8 landscape:gap-[5vw] landscape:items-center content-between landscape:content-stretch">
+      <div>
+        <h2 className="font-serif font-light tracking-tighter leading-[0.9] text-[min(23vw,17vh)] landscape:text-[min(12.5vw,27vh)] text-[#ffd64a]">Say hello.</h2>
+        <p className="mt-5 landscape:mt-[4vh] text-lg landscape:md:text-xl leading-relaxed max-w-md text-white/85">
+          Got a problem worth solving, or just curious? I'd love to hear from you.
+        </p>
+        <div className="mt-6 landscape:mt-[5vh] flex flex-wrap gap-3">
+          <a href={`mailto:${email}`} className="inline-flex items-center min-h-12 px-6 rounded-full bg-white text-[#1b1238] font-semibold hover:bg-[#ffd64a] transition-colors">{email}</a>
+          {[["LinkedIn", linkedin], ["GitHub", github]].map(([name, url]) => (
+            <a key={name} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 min-h-12 px-6 rounded-full border border-white/50 font-semibold hover:bg-white hover:text-[#1b1238] transition-colors">
+              {name}<ArrowUpRight size={18} aria-hidden />
+            </a>
+          ))}
+        </div>
+      </div>
+      <img src="/images/story/roseline-blazer.webp" alt="Roseline in a black blazer and glasses, arms folded, smiling" loading="lazy"
+        className="justify-self-center landscape:justify-self-end h-[36svh] landscape:h-[70svh] aspect-[4/5] object-cover object-top rounded-t-full" />
+    </div>
+  </div>
+);
+
+/** The end of the Story page: "Say hello", then a curtain closes over it and opens on her, between the two halves of her nickname. */
+export const MystiqueFinale = (contact: Contact) => {
+  const reduceMotion = useReducedMotion();
+  const root = useRef<HTMLElement>(null);
+  const hello = useRef<HTMLDivElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
+  const art = useRef<HTMLDivElement>(null);
+  const text = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const cloth = canvas.current!, before = hello.current!, stage = scene.current!, picture = art.current!, words = text.current!;
+    const curtain = createClothCurtain(cloth);
+    let t = 0;
+    const render = () => {
+      const open = t >= 0.5;
+      const settle = 1 - clamp01((t - 0.62) / 0.38);
+      before.style.visibility = open ? "hidden" : "visible";
+      stage.style.visibility = open ? "visible" : "hidden";
+      picture.style.transform = `translate3d(${110 * settle}px, 0, 0) scale(${1 + 0.12 * settle})`;
+      words.style.opacity = String(1 - settle);
+      words.style.transform = `translate3d(${70 * settle}px, 0, 0)`;
+      const showing = t > 0 && t < 1;
+      cloth.style.visibility = showing ? "visible" : "hidden";
+      if (showing) curtain?.draw(t, [0.62, 0.07, 0.13]);
+    };
+    // Say hello rests for a moment, the curtain closes and opens, then Mystique rests
+    const update = (self: ScrollTrigger) => { t = clamp01((self.progress - 0.14) / 0.68); render(); };
+    const trigger = ScrollTrigger.create({ trigger: root.current!, start: "top top", end: "bottom bottom", onUpdate: update, onRefresh: update });
+    const observer = new ResizeObserver(() => { curtain?.resize(); render(); });
+    observer.observe(cloth);
+    render();
+
+    // The two halves of the name and her portrait shift at different depths with the mouse
+    const layers = [...picture.querySelectorAll<HTMLElement>("[data-depth]")].map(el => ({
+      depth: Number(el.dataset.depth), x: gsap.quickTo(el, "x", { duration: 0.9, ease: "power3" }), y: gsap.quickTo(el, "y", { duration: 0.9, ease: "power3" }),
+    }));
+    const lean = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || t < 0.5) return;
+      const dx = e.clientX / innerWidth - 0.5, dy = e.clientY / innerHeight - 0.5;
+      layers.forEach(l => { l.x(dx * l.depth); l.y(dy * l.depth * 0.5); });
+    };
+    addEventListener("pointermove", lean, { passive: true });
+    return () => { removeEventListener("pointermove", lean); trigger.kill(); observer.disconnect(); curtain?.destroy(); layers.forEach(l => { l.x.tween.kill(); l.y.tween.kill(); }); };
+  }, [reduceMotion]);
+
+  const mystique = (
+    <>
+      <div className="absolute inset-0"
+        style={{ background: "radial-gradient(70% 80% at 50% 45%, rgba(255,160,190,0.55), transparent 70%), linear-gradient(to top, rgba(40,0,20,0.55), transparent 45%)" }} />
+      <h2 className="sr-only">Mystique_Rossie</h2>
+      <div ref={art} aria-hidden className="absolute inset-0 will-change-transform select-none font-serif font-light tracking-tighter leading-none">
+        <span data-depth="-46" className="absolute inset-x-0 top-[16%] landscape:top-[14%] text-center text-[#ffd9e3]" style={{ fontSize: "min(21vw, 42vh)" }}>Mystique</span>
+        <div data-depth="22" className="absolute inset-x-0 bottom-[190px] landscape:-bottom-3 h-[50%] landscape:h-[80%] flex justify-center">
+          <img src="/images/hero-mystique.webp" alt="" className="h-full w-auto max-w-none" />
+        </div>
+        <span data-depth="64" className="absolute inset-x-0 bottom-[232px] landscape:bottom-[9%] text-center landscape:pl-[28vw]" style={{ fontSize: "min(18vw, 31vh)" }}>_Rossie</span>
+      </div>
+      <div ref={text} className="absolute left-6 right-6 bottom-28 landscape:right-auto landscape:left-28 landscape:bottom-9 landscape:max-w-[min(24rem,23vw)]">
+        <p className="film-alias-text text-base landscape:md:text-lg leading-relaxed">{TEXT}</p>
+        <ul className="hidden landscape:xl:flex flex-wrap gap-2 mt-5">
+          {LOVES.map(l => <li key={l} className="px-4 py-1.5 rounded-full bg-white/15 text-[15px]">{l}</li>)}
+        </ul>
+      </div>
+    </>
+  );
+
+  if (reduceMotion) {
+    return (
+      <section id="mystique" ref={root} aria-label="Say hello, and Mystique_Rossie" className="text-white">
+        <div className="h-[100svh]"><SayHello {...contact} /></div>
+        <div className="relative h-[100svh] overflow-hidden bg-[#c4245c]">{mystique}</div>
+      </section>
+    );
+  }
+  return (
+    <section id="mystique" ref={root} aria-label="Say hello, and Mystique_Rossie" className="relative bg-[#1b1238] text-white" style={{ height: "310vh" }}>
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <div ref={hello} className="absolute inset-0"><SayHello {...contact} /></div>
+        <div ref={scene} className="absolute inset-0 overflow-hidden bg-[#c4245c]" style={{ visibility: "hidden" }}>{mystique}</div>
+        <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full pointer-events-none" style={{ visibility: "hidden" }} />
+      </div>
+    </section>
+  );
+};

@@ -1,0 +1,25 @@
+import { useEffect, type RefObject } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+const active = new Set<string>();
+
+/** The fixed menu, icons and cursor are white; call this while something pale sits under them. */
+export function setLightChrome(key: string, on: boolean) {
+  if (on) active.add(key);
+  else active.delete(key);
+  document.documentElement.toggleAttribute("data-light", active.size > 0);
+}
+
+/** Flips the chrome dark for as long as `ref` is under the menu. */
+export function useLightChrome(ref: RefObject<HTMLElement | null>, key: string) {
+  useEffect(() => {
+    if (!ref.current) return;
+    const st = ScrollTrigger.create({
+      trigger: ref.current,
+      start: "top 60px",
+      end: "bottom 60px",
+      onToggle: self => setLightChrome(key, self.isActive),
+    });
+    return () => { st.kill(); setLightChrome(key, false); };
+  }, []);
+}

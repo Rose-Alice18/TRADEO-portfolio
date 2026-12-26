@@ -1,0 +1,121 @@
+// Story/About page image — zip uses simpler grayscale→colour reveal on hover
+const StoryImage = ({ src, alt, className = "" }: { src: string; alt: string; className?: string }) => (
+  <div className={cn("relative rounded-[4rem] overflow-hidden border border-white/5 group", className)}>
+    <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors duration-700 z-10" />
+    <img
+      src={src}
+      alt={alt}
+      className="w-full h-full object-cover grayscale brightness-110 contrast-125 group-hover:grayscale-0 transition-all duration-[2s]"
+    />
+  </div>
+);
+
+const TimelinePage = () => (
+  <PageTransition>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 md:px-12 pt-36 md:pt-44 pb-16 md:pb-20">
+
+      {/* Header */}
+      <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} className="mb-20 md:mb-28">
+        <p className="text-[10px] font-bold uppercase tracking-[0.5em] opacity-30 mb-4">The Story</p>
+        <h1 className="text-6xl sm:text-8xl md:text-9xl font-display font-black tracking-tighter leading-[0.85]">
+          Four years.<br /><span className="opacity-10">A lifetime.</span>
+        </h1>
+      </motion.div>
+
+      {/* Intro */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 mb-24 md:mb-36 items-center">
+        {/* Two staggered images — zip "Visions in Frame" pattern */}
+        <div className="grid grid-cols-2 gap-4 items-start">
+          <DualHeroImage
+            back={DATA.photo4}
+            front={DATA.photo3}
+            alt="Roseline Tsatsu"
+            className=""
+          />
+          <StoryImage
+            src={DATA.profileImage}
+            alt="Roseline Tsatsu"
+            className="aspect-[4/5] mt-16 md:mt-24"
+          />
+        </div>
+        <div>
+          <p className="text-xl md:text-2xl font-light leading-relaxed text-white/60 italic mb-8">
+            "From curious student in Ghana to AI researcher and founder —
+            <span className="text-white not-italic font-medium"> here's how it happened.</span>"
+          </p>
+          <div className="space-y-2 text-sm text-white/30 font-mono">
+            <p>Accra, Ghana 🇬🇭</p>
+            <p>Ashesi University · Class of 2026</p>
+            <p>Mastercard Foundation Scholar</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Timeline */}
+      <div className="relative">
+        <div className="absolute left-1/2 top-0 bottom-0 w-[1px] bg-white/8 hidden md:block" />
+        <div className="space-y-14 md:space-y-20">
+          {TIMELINE.map((entry, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.65, delay: 0.05 }}
+              className={cn("relative grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-16", entry.side === "right" && "md:[&>*:first-child]:order-2")}
+            >
+              <div className={cn(entry.side === "right" && "md:text-right")}>
+                <div className={cn("flex items-center gap-3 mb-3", entry.side === "right" && "md:justify-end")}>
+                  <span className="text-[9px] font-bold uppercase tracking-[0.5em] opacity-40 font-mono">{entry.year}</span>
+                  <span className="px-3 py-1 rounded-full border border-white/10 text-[9px] font-bold uppercase tracking-widest opacity-50">{entry.tag}</span>
+                </div>
+                <h3 className="text-xl md:text-2xl font-display font-bold tracking-tight mb-2 leading-tight">{entry.title}</h3>
+                <p className="text-sm md:text-base text-white/40 leading-relaxed font-light">{entry.description}</p>
+              </div>
+              <div className="hidden md:block" />
+              <div className="absolute left-1/2 top-3 -translate-x-1/2 w-2 h-2 rounded-full bg-white/25 hidden md:block" />
+            </motion.div>
+          ))}
+        </div>
+      </div>
+
+      {/* Skills grid */}
+      <div className="mt-24 md:mt-32 pt-14 border-t border-white/5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.5em] opacity-20 mb-14">What I Work With</p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          {[
+            { category: "Languages",  items: ["Python", "TypeScript", "JavaScript", "SQL", "Dart"] },
+            { category: "Frameworks", items: ["React", "Next.js", "Flutter", "Node.js", "FastAPI"] },
+            { category: "Data & AI",  items: ["PostgreSQL", "MySQL", "RAG", "LLM APIs", "Alembic"] },
+            { category: "Tools",      items: ["Docker", "Figma", "Git", "Vite", "Tailwind CSS"] },
+          ].map((cat) => (
+            <div key={cat.category}>
+              <p className="text-[9px] font-bold uppercase tracking-[0.4em] opacity-30 mb-4">{cat.category}</p>
+              <ul className="space-y-2">
+                {cat.items.map((item) => <li key={item} className="text-sm text-white/55 font-light">{item}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Mystique panel */}
+      <motion.div
+        initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+        className="mt-24 md:mt-32 p-8 md:p-12 rounded-[2rem] border border-white/5 bg-white/[0.02] backdrop-blur-sm"
+      >
+        <p className="text-[9px] font-bold uppercase tracking-[0.5em] opacity-20 mb-6">Also Known As</p>
+        <h3 className="text-4xl md:text-6xl font-display font-black tracking-tighter mb-6">Mystique.</h3>
+        <p className="text-lg text-white/40 leading-relaxed max-w-2xl font-light">
+          The name Mystique carries the creative, entrepreneurial, and experimental side — the one that designs ventures, experiments with AI, and finds the unexpected paths. Roseline Tsatsu is the scholar and developer. Mystique is what she builds.
+        </p>
+        <div className="flex flex-wrap gap-3 mt-8">
+          {["Audiobooks 🎧", "Piano 🎹", "Entrepreneurship for Africa 🌍", "AI for Good 🤖", "Ashesi Community 🎓"].map((tag) => (
+            <span key={tag} className="px-4 py-2 rounded-full border border-white/10 text-xs text-white/40">{tag}</span>
+          ))}
+        </div>
+      </motion.div>
+
+    </div>
+  </PageTransition>
+);
