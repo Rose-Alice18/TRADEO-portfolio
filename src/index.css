@@ -363,8 +363,8 @@ html[data-film][data-light] button.site-chrome {
 }
 
 /* The fan of cards on the home page (SocialFan.tsx) */
-.social-fan { --card: 46vw; }
-@media (min-width: 768px) { .social-fan { --card: min(19vw, 34svh); } }
+.social-fan { --card: min(60vw, 320px); }
+@media (min-width: 1024px) { .social-fan { --card: min(19vw, 34svh); } }
 .social-fan-stage { height: calc(var(--card) * 2.3); }
 .social-fan-card {
   position: absolute;
@@ -374,6 +374,9 @@ html[data-film][data-light] button.site-chrome {
   aspect-ratio: 9 / 16;
   -webkit-tap-highlight-color: transparent;
 }
+/* Phones and tablets: swiping sideways turns the fan, up and down still scrolls the page */
+.social-fan-stage.social-fan-turning { height: calc(var(--card) * 2.08); touch-action: pan-y; }
+.social-fan-turning .social-fan-card { -webkit-touch-callout: none; user-select: none; }
 .social-fan-face {
   container-type: inline-size;
   height: 100%;
