@@ -443,7 +443,7 @@ function frame(ms){
   raf=requestAnimationFrame(frame);
   const dt=min(.05,(ms-last)/1000||0);last=ms;
   if(playing){ // unhurried while there are words to read, quick in between
-    const want=CH.some(c=>T>c[1]&&T<c[2]-.1)?.65:1.6;rate+=(want-rate)*(1-Math.exp(-dt*6));
+    const want=CH.some(c=>T>c[1]&&T<c[2]-.1)?.54:1.35;rate+=(want-rate)*(1-Math.exp(-dt*6));
     pos+=span()/UEND*dt*rate*speed();scrollToY(pos,0);if(pos>=topOf()+span())stop()}
   const r=sec.getBoundingClientRect(),goal=toT(cl(-r.top/span())*UEND);
   if(r.bottom>0){

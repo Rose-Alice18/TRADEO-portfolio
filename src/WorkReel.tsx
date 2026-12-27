@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from "react";
-import { ArrowUpRight } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { scrollToY } from "./smoothScroll";
@@ -22,6 +22,8 @@ const isSite = (link: string) => !!link && !link.includes("github.com");
 export const WorkReel = ({ projects }: { projects: Project[] }) => {
   const root = useRef<HTMLElement>(null);
   const jump = useRef((_: number) => {});
+  const toggle = useRef(() => {});
+  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const section = root.current!;
@@ -125,29 +127,37 @@ export const WorkReel = ({ projects }: { projects: Project[] }) => {
       menu();
       addEventListener("scroll", menu, { passive: true });
 
-      // ── Plays by itself on arrival; any input hands control back ──
+      // ── Plays by itself on arrival; any input pauses it, and the button carries on from the project in front ──
       const inputs = ["wheel", "touchstart", "pointerdown", "keydown"];
+      const place = (i: number) => st.start + (st.end - st.start) * i / (n - 1);
       let tour: gsap.core.Timeline | null = null;
-      let tourDone = still;
-      const endTour = () => {
-        tourDone = true;
-        tour?.kill();
+      const pause = () => {
+        clearTimeout(timer);
+        if (!tour) return;
+        tour.kill();
         tour = null;
-        inputs.forEach(name => removeEventListener(name, endTour));
+        setPlaying(false);
       };
-      const timer = setTimeout(() => {
-        if (tourDone || scrollY > 60) return; // already exploring
+      const play = (rest: number) => {
+        pause();
+        const again = front === n - 1;
+        const from = again ? 0 : front;
+        scrollToY(again ? place(0) : scrollY, again && !still ? 1.6 : 0); // stops any scroll still settling
         // It rests on each project long enough to read, then flies to the next
-        tour = gsap.timeline({ onComplete: endTour });
-        for (let i = 1; i < n; i++) tour.to(window, {
-          scrollTo: { y: st.start + (st.end - st.start) * i / (n - 1), autoKill: true, onAutoKill: endTour }, duration: 1.5, ease: "power2.inOut",
-        }, "+=2.6");
-      }, 1500);
-      inputs.forEach(name => addEventListener(name, endTour, { passive: true }));
+        tour = gsap.timeline({ onComplete: pause });
+        for (let i = from + 1; i < n; i++) tour.to(window, {
+          scrollTo: { y: place(i), autoKill: true, onAutoKill: pause }, duration: still ? 0 : 1.5, ease: "power2.inOut",
+        }, "+=" + (i > from + 1 ? 2.6 : again ? 1.6 + rest : rest));
+        setPlaying(true);
+      };
+      toggle.current = () => tour ? pause() : play(0.4);
+      const onInput = (e: Event) => { if (!(e.target as Element).closest?.("[data-reel-play]")) pause(); };
+      const timer = setTimeout(() => { if (!still && scrollY < 60) play(1.2); }, 1300); // unless they are already exploring
+      inputs.forEach(name => addEventListener(name, onInput, { passive: true }));
 
       return () => {
-        clearTimeout(timer);
-        endTour();
+        pause();
+        inputs.forEach(name => removeEventListener(name, onInput));
         removeEventListener("scroll", menu);
         document.documentElement.removeAttribute("data-light");
       };
@@ -184,8 +194,16 @@ export const WorkReel = ({ projects }: { projects: Project[] }) => {
       ))}
 
       {/* Every project at a glance; press one to fly to it */}
-      <p className="absolute z-30 left-6 md:left-[max(6.5vw,96px)] bottom-[92px] md:bottom-[124px] text-sm font-semibold pointer-events-none">Scroll, or pick a project</p>
-      <nav aria-label="All projects" data-reel-index className="reel-index absolute z-30 bottom-[34px] md:bottom-5 left-[100px] md:left-[max(6.5vw,96px)] right-0 md:right-[5vw] flex md:flex-wrap gap-4 md:gap-y-1 overflow-x-auto md:overflow-visible">
+      <div className="absolute z-30 inset-x-0 bottom-[34px] md:bottom-5 md:pl-[max(6.5vw,96px)] md:pr-[5vw] pointer-events-none">
+      <div className="max-md:ml-6 mb-0.5 md:mb-1.5 flex items-center gap-1.5 text-sm font-semibold">
+        <button type="button" data-reel-play aria-label={playing ? "Pause the projects" : "Play the projects"} onClick={() => toggle.current()} className="group pointer-events-auto -ml-1.5 w-11 h-11 grid place-items-center">
+          <span className="w-8 h-8 rounded-full grid place-items-center bg-[#17171c] text-white group-hover:bg-white group-hover:text-[#17171c] transition-colors">
+            {playing ? <Pause size={14} fill="currentColor" strokeWidth={0} aria-hidden /> : <Play size={14} fill="currentColor" strokeWidth={0} className="translate-x-px" aria-hidden />}
+          </span>
+        </button>
+        <p>Scroll, or pick a project</p>
+      </div>
+      <nav aria-label="All projects" data-reel-index className="reel-index relative pointer-events-auto max-md:ml-[100px] flex md:flex-wrap gap-4 md:gap-y-1 overflow-x-auto md:overflow-visible">
         {projects.map((p, i) => (
           <button key={p.id} type="button" onClick={() => jump.current(i)} className="shrink-0 min-h-12 flex flex-col text-left whitespace-nowrap text-sm leading-tight">
             <span aria-hidden className="block h-1 w-full mb-2 rounded-full overflow-hidden bg-[#17171c]/20"><i className="block h-full bg-[#17171c] origin-left" style={{ transform: "scaleX(0)" }} /></span>
@@ -193,6 +211,7 @@ export const WorkReel = ({ projects }: { projects: Project[] }) => {
           </button>
         ))}
       </nav>
+      </div>
     </section>
   );
 };

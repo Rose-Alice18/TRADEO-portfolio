@@ -17,19 +17,19 @@ const PEOPLE: Kind[] = [
 
 const TINTS = ["#ff8fae", "#b9c4ff", "#ffd84d", "#7fe3b6"];
 
-/** Everything people said, in full and in large type. Colour runs through the words as they are scrolled past, and follows the mouse. */
+/** Everything people said, in full, two beside two. Colour runs through the words as they are scrolled past, and follows the mouse. */
 export const KindWords = () => {
   return (
-    <section aria-labelledby="kind-words" className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12 pt-8 pb-28 md:pb-44">
-      <h2 id="kind-words" className="font-serif font-light tracking-tight leading-[1.02] text-5xl md:text-7xl mb-16 md:mb-28">In their words</h2>
-      <div className="flex flex-col gap-20 md:gap-32">
-        {PEOPLE.map((person, i) => <Quote key={person.name} person={person} tint={TINTS[i % TINTS.length]} right={i % 2 === 1} />)}
+    <section aria-labelledby="kind-words" className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12 pb-20 md:pb-28">
+      <h2 id="kind-words" className="font-serif font-light tracking-tight leading-[1.02] text-4xl md:text-5xl mb-10 md:mb-14">In their words</h2>
+      <div className="grid md:grid-cols-2 gap-x-16 lg:gap-x-24 gap-y-12 md:gap-y-16">
+        {PEOPLE.map((person, i) => <Quote key={person.name} person={person} tint={TINTS[i % TINTS.length]} />)}
       </div>
     </section>
   );
 };
 
-const Quote = ({ person, tint, right }: { person: Kind; tint: string; right: boolean; key?: string }) => {
+const Quote = ({ person, tint }: { person: Kind; tint: string; key?: string }) => {
   const box = useRef<HTMLElement>(null);
   const still = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: box, offset: ["start 0.88", "end 0.72"] });
@@ -44,14 +44,14 @@ const Quote = ({ person, tint, right }: { person: Kind; tint: string; right: boo
     e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
   return (
-    <figure ref={box} style={{ "--tint": tint, "--n": words.length } as React.CSSProperties} className={"max-w-[58rem] " + (right ? "md:ml-auto" : "")}>
-      <blockquote onPointerMove={follow} className="kind-quote relative font-display font-bold tracking-tight leading-[1.16] text-[1.75rem] sm:text-4xl lg:text-[3.25rem]">
+    <figure ref={box} style={{ "--tint": tint, "--n": words.length } as React.CSSProperties} className="max-w-[36rem]">
+      <blockquote onPointerMove={follow} className="kind-quote relative font-display font-bold tracking-tight leading-[1.3] text-xl lg:text-2xl">
         <p>{words.map((word, i) => <React.Fragment key={i}><span className="kind-word" style={{ "--i": i } as React.CSSProperties}>{word}</span>{" "}</React.Fragment>)}</p>
         <p aria-hidden className="kind-paint absolute inset-0 pointer-events-none select-none">{text}</p>
       </blockquote>
-      <figcaption className="mt-6 md:mt-9">
-        <span className="block font-serif text-2xl md:text-3xl tracking-tight" style={{ color: tint }}>{person.name}</span>
-        <span className="block mt-1 text-[15px] text-white/60">{person.role}</span>
+      <figcaption className="mt-4 md:mt-5">
+        <span className="block font-serif text-xl md:text-2xl tracking-tight" style={{ color: tint }}>{person.name}</span>
+        <span className="block mt-0.5 text-sm text-white/60">{person.role}</span>
       </figcaption>
     </figure>
   );

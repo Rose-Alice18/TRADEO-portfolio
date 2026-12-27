@@ -443,7 +443,7 @@ const CursorTrail = () => {
   }, []);
 
   return (
-    <div className="site-chrome fixed inset-0 pointer-events-none z-[9999] overflow-hidden hidden md:block">
+    <div className="site-chrome fixed inset-0 pointer-events-none z-[9999] overflow-hidden hidden [@media(hover:hover)]:block">
       {points.map((point, i) => (
         <motion.div
           key={point.id}
@@ -1047,9 +1047,9 @@ const Home = () => {
       <HeroReveal />
 
       {/* ── SECTION 2: IDENTITY STATEMENT ── */}
-      <section className="py-24 md:py-40 border-t border-white/5">
+      <section className="pt-24 md:pt-36 pb-14 md:pb-16 border-t border-white/5">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24 items-start mb-20 md:mb-32">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24 items-start mb-14 md:mb-20">
             <div className="lg:col-span-8">
               <p className="text-[10px] font-bold uppercase tracking-[0.4em] opacity-30 mb-10">In my own words</p>
               <div

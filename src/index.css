@@ -9,7 +9,7 @@
 
 @layer base {
   html {
-    cursor: none; /* Hide default cursor for the trail */
+    cursor: none; /* CursorTrail draws its own wherever there is a mouse, at any window width */
   }
 
   body {
@@ -106,16 +106,7 @@ html[data-light] button.site-chrome {
 }
 
 /* The two portraits on the home page (FramePortraits.tsx): no mouse, so they light up as they are scrolled to */
-.frame-caption {
-  display: none;
-}
 @media (max-width: 767px), (hover: none) {
-  .frame-word {
-    display: none;
-  }
-  .frame-caption {
-    display: flex;
-  }
   .frame-caption > * {
     opacity: 0.75;
     transition: opacity 0.6s;
@@ -414,12 +405,12 @@ html[data-gliding] #timeline li > :is(div, img) {
 html[data-film] .site-chrome :is(a, span).opacity-30 {
   opacity: 0.8;
 }
-html[data-film] button.site-chrome {
+html[data-film] button.site-chrome:not([aria-pressed="true"]) {
   color: #fff;
   border-color: rgb(255 255 255 / 0.6);
   background: rgb(27 18 56 / 0.4);
 }
-html[data-film][data-light] button.site-chrome {
+html[data-film][data-light] button.site-chrome:not([aria-pressed="true"]) {
   background: none;
 }
 
@@ -515,7 +506,7 @@ html[data-film][data-light] button.site-chrome {
   color: var(--tint);
   opacity: 0;
   transition: opacity 0.5s;
-  mask-image: radial-gradient(circle 190px at var(--mx, 50%) var(--my, 50%), #000 45%, transparent);
+  mask-image: radial-gradient(circle 120px at var(--mx, 50%) var(--my, 50%), #000 45%, transparent);
 }
 @media (hover: hover) {
   .kind-quote:hover .kind-paint { opacity: 1; }

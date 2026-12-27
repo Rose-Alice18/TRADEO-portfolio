@@ -90,17 +90,17 @@ const DotNumber = ({ number, colour }: { number: string; colour: string }) => {
       for (const n of ["pointerleave", "pointercancel", "pointerup"]) cv.removeEventListener(n, leave);
     };
   }, []);
-  return <canvas ref={canvas} aria-hidden className="block w-full h-[36vw] md:h-[17vw] max-h-[250px] touch-pan-y" />;
+  return <canvas ref={canvas} aria-hidden className="block w-full h-[36vw] md:h-[12vw] max-h-[172px] touch-pan-y" />;
 };
 
 /** Ventures, projects and roles, each number drawn by dots that gather when it comes into view and part around the mouse. */
 export const DotNumbers = () => (
-  <ul className="pt-14 md:pt-20 border-t border-white/5 grid md:grid-cols-3 gap-x-10 lg:gap-x-16 gap-y-14">
+  <ul className="pt-10 md:pt-14 border-t border-white/5 grid md:grid-cols-3 gap-x-10 lg:gap-x-16 gap-y-10">
     {NUMBERS.map(n => (
       <li key={n.label}>
         <DotNumber number={n.number} colour={n.colour} />
-        <p className="mt-5 md:mt-8 font-serif font-light tracking-tight leading-[1.1] text-[1.9rem] lg:text-4xl"><span className="sr-only">{n.number} </span>{n.label}</p>
-        <p className="mt-3 text-[15px] md:text-base leading-relaxed text-white/60 max-w-[22rem] text-pretty">{n.names}</p>
+        <p className="mt-3 md:mt-5 font-serif font-light tracking-tight leading-[1.1] text-[1.9rem] lg:text-4xl"><span className="sr-only">{n.number} </span>{n.label}</p>
+        <p className="mt-2 text-[15px] md:text-base leading-relaxed text-white/60 max-w-[22rem] text-pretty">{n.names}</p>
       </li>
     ))}
   </ul>

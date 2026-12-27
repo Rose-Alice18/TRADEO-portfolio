@@ -71,7 +71,7 @@ const MOMENTS: Moment[] = [
     text: "SayNest, for looking up and keeping new words. SunHarv, a solar drying project in Techiman." },
 ];
 
-const SCREENS_A_SECOND = 0.34; // how fast it plays at normal speed
+const SCREENS_A_SECOND = 0.285; // how fast it plays at normal speed
 
 const source = (picture: string) => (/^(https?:|\/)/.test(picture) ? picture : `/images/story/${picture}`);
 
