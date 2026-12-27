@@ -121,7 +121,7 @@ export const HeroReveal = () => {
             Architecting the future of inclusive digital systems and AI-powered accessibility solutions.
           </p>
           <div className="lg:max-w-[16rem] flex flex-col lg:items-end lg:text-right gap-4">
-            <p className="hidden lg:block text-sm leading-snug">Mastercard Foundation Scholar, Ashesi University. Available for collaboration.</p>
+            <p className="hidden lg:block text-sm leading-snug">Mastercard Foundation Scholar, Ashesi University graduate. Available for collaboration.</p>
             <Link to="/work" className="group inline-flex w-max items-center gap-3 rounded-full bg-[#17171c] text-white pl-6 pr-5 py-3.5 text-sm font-semibold">
               Explore my work
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />

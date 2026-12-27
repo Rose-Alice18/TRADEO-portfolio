@@ -9,3 +9,6 @@ coverage/
 
 # Reference videos, kept on this computer only
 src/videos/
+
+# Ideas kept on this computer only; never commit
+saved-not-committed/

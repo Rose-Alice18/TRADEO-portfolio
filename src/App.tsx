@@ -85,7 +85,7 @@ const DATA = {
   fullName: "Roseline Dzidzeme Tsatsu",
   tagline: "MIS Graduate · Builder · AI Researcher",
   location: "Accra, Ghana",
-  summary: "Mastercard Foundation Scholar at Ashesi University, Ghana. Building AI systems, health technology, and ventures for the African market.",
+  summary: "Mastercard Foundation Scholar and Ashesi University graduate. Building AI systems, health technology, and ventures for the African market.",
   profileImage: "/images/portrait.webp",
   altImage: "https://res.cloudinary.com/dimixdrfu/image/upload/v1777663921/_6__1497_aegxhm.jpg",
   photo3: "https://res.cloudinary.com/dimixdrfu/image/upload/v1777663930/Professional_photo_wbytnz.jpg",
@@ -144,7 +144,7 @@ const DATA = {
       institution: "Ashesi University",
       degree: "BSc. Management and Information Systems",
       year: "2022 — 2026",
-      status: "MasterCard Foundation Scholar • Expected: 2026"
+      status: "Mastercard Foundation Scholar • Graduated 2026"
     },
     {
       institution: "St. Rose's Senior High School",
@@ -812,7 +812,7 @@ const IntroReveal = ({ onDone }: { onDone: () => void }) => {
         animate={{ opacity: 0.35, letterSpacing: "0.6em" }}
         transition={{ delay: 0.2, duration: 1.1, ease: "easeOut" }}
         className="text-[9px] md:text-[10px] font-bold uppercase text-white mb-8 md:mb-10">
-        Portfolio · Accra · 2026
+        Portfolio · Accra · {new Date().getFullYear()}
       </motion.p>
 
       {/* The name */}
@@ -1099,10 +1099,10 @@ const Home = () => {
             </div>
             <div className="lg:col-span-4 lg:pt-20">
               <p className="text-base md:text-lg text-white/50 leading-relaxed mb-6">
-                Final-year MIS student at Ashesi University, Ghana. Building AI systems and ventures that serve the African market.
+                MIS graduate of Ashesi University, Ghana. Building AI systems and ventures that serve the African market.
               </p>
               <div className="w-8 h-[1px] bg-white/20 mb-6" />
-              <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/30">Accra, Ghana · 2026</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/30">Accra, Ghana · {new Date().getFullYear()}</p>
             </div>
           </div>
 
@@ -2938,7 +2938,7 @@ const Connect = () => {
             <span className="text-sm text-white/40">Available for opportunities · Based in Accra, Ghana 🇬🇭</span>
           </div>
           <p className="text-[9px] font-bold uppercase tracking-[0.4em] opacity-20">
-            Graduating July 2026 · Open to full-time roles
+            Ashesi graduate, Class of 2026 · Open to part-time and remote roles
           </p>
         </motion.div>
 
