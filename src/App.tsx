@@ -74,7 +74,8 @@ import { NotFound } from "./NotFound";
 import { MusicPlayer, quietSiteMusic } from "./MusicPlayer";
 import { MobileMenu } from "./MobileMenu";
 import { FramePortraits } from "./FramePortraits";
-import { ProjectStory, STORIES } from "./ProjectStory";
+import { KindWords } from "./KindWords";
+import { DotNumbers } from "./DotNumbers";
 import { VenturesRail } from "./VenturesRail";
 import { resetScroll, setScrollLocked, useSmoothScroll } from "./smoothScroll";
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
@@ -895,7 +896,6 @@ const TITLES: Record<string, string> = {
   "/about": "My story · Roseline Tsatsu",
   "/beyond": "Beyond the code · Roseline Tsatsu",
   "/contact": "Connect · Roseline Tsatsu",
-  ...Object.fromEntries(Object.entries(STORIES).map(([id, s]) => [`/work/${id}`, `${s.name} · Roseline Tsatsu`])),
 };
 
 const AnimatedRoutes = () => {
@@ -914,7 +914,6 @@ const AnimatedRoutes = () => {
         <Routes location={location}>
           <Route path="/" element={<Home />} />
           <Route path="/work" element={<Work />} />
-          {Object.keys(STORIES).map(id => <React.Fragment key={id}><Route path={`/work/${id}`} element={<PageTransition><ProjectStory id={id} /></PageTransition>} /></React.Fragment>)}
           <Route path="/about" element={<TimelinePage />} />
           <Route path="/beyond" element={<BeyondTheCode />} />
           <Route path="/contact" element={<Connect />} />
@@ -1027,12 +1026,6 @@ const CvLink = () => (
 
 const Home = () => {
   const quoteRef = useRef<HTMLDivElement>(null);
-  const statsRef = useRef<HTMLDivElement>(null);
-
-  const [ventureCount, setVentureCount] = useState(VENTURES.length);
-  const [projectCount, setProjectCount] = useState(DATA.projects.length);
-  const [councilCount, setCouncilCount] = useState(3);
-  const [researchCount, setResearchCount] = useState(1);
 
   // Quote clip-path reveal
   useEffect(() => {
@@ -1045,28 +1038,6 @@ const Home = () => {
       );
     });
     return () => ctx.revert();
-  }, []);
-
-  // Stat counters: the real values are the resting state, so they can never be
-  // stuck at 0; counting up is only played over them as they come into view.
-  useEffect(() => {
-    const el = statsRef.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const show = (t: number) => {
-      setVentureCount(Math.round(VENTURES.length * t));
-      setProjectCount(Math.round(DATA.projects.length * t));
-      setCouncilCount(Math.round(3 * t));
-      setResearchCount(Math.round(t));
-    };
-    let tween: gsap.core.Tween | undefined;
-    const seen = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      seen.disconnect();
-      const count = { t: 0 };
-      tween = gsap.to(count, { t: 1, duration: 1.2, ease: "power2.out", onUpdate: () => show(count.t) });
-    });
-    seen.observe(el);
-    return () => { seen.disconnect(); tween?.kill(); show(1); };
   }, []);
 
   return (
@@ -1098,35 +1069,7 @@ const Home = () => {
             </div>
           </div>
 
-          {/* Stat counters — divided columns */}
-          <div ref={statsRef} className="pt-12 md:pt-16 border-t border-white/5">
-            <div className="grid grid-cols-2 lg:grid-cols-4">
-              {[
-                { val: ventureCount,  label: "Ventures Founded",  dot: "#10b981", plus: true },
-                { val: projectCount,  label: "Projects Shipped",  dot: "#38bdf8", plus: true },
-                { val: councilCount,  label: "Council Roles",     dot: "#f59e0b", plus: true },
-                { val: researchCount, label: "Paper · NCUR 2026", dot: "#a855f7", plus: false },
-              ].map((s, i) => (
-                <div key={s.label}
-                  className={cn(
-                    "py-5 lg:py-2 px-1 sm:px-4 flex flex-col items-center justify-between text-center",
-                    i % 2 === 1 && "border-l border-white/[0.07]",
-                    i >= 2 && "border-t border-white/[0.07] lg:border-t-0",
-                    i > 0 && "lg:border-l lg:border-white/[0.07]",
-                  )}>
-                  <div className="flex items-start justify-center text-6xl md:text-8xl font-display font-black tracking-tighter leading-none mb-4">
-                    {s.val}
-                    {s.plus && <span className="text-3xl md:text-5xl leading-none mt-1 md:mt-2 opacity-50">+</span>}
-                  </div>
-                  <div className="flex items-center justify-center gap-1.5 sm:gap-2.5">
-                    <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: s.dot }} />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/40 whitespace-nowrap">{s.label}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-          </div>
+          <DotNumbers />
         </div>
       </section>
 
@@ -1152,6 +1095,9 @@ const Home = () => {
 
       {/* ── VISIONS IN FRAME ── */}
       <FramePortraits />
+
+      {/* ── KIND WORDS ── */}
+      <KindWords />
 
       {/* ── SECTION 5: TECH STACK TICKER ── */}
       <section className="overflow-hidden py-12 md:py-20 border-y border-white/5">
@@ -1277,7 +1223,6 @@ const VenturesAccordion = () => {
                     <p className="text-xs text-white/35 leading-relaxed max-w-md mb-4 line-clamp-2">{v.description}</p>
                     <div className="flex items-center justify-between pt-3 border-t border-white/10">
                       <span className="font-mono text-[9px] uppercase tracking-[0.4em] text-white/30">{v.year}</span>
-                      {STORIES[v.id] && <Link to={`/work/${v.id}`} className="ml-auto mr-5 text-sm font-semibold text-white/80 hover:text-white underline underline-offset-4">Read the story</Link>}
                       {v.url !== "#" && (
                         <a href={v.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}
                           className="w-9 h-9 rounded-full flex items-center justify-center hover:scale-110 transition-transform"
@@ -1330,7 +1275,6 @@ const VenturesAccordion = () => {
                       <p className="text-xs text-white/35 leading-relaxed mb-4">{v.description}</p>
                       <div className="flex items-center justify-between pt-3 border-t border-white/10">
                         <span className="font-mono text-[9px] uppercase tracking-[0.4em] text-white/30">{v.year}</span>
-                        {STORIES[v.id] && <Link to={`/work/${v.id}`} onClick={e => e.stopPropagation()} className="ml-auto mr-5 text-sm font-semibold text-white/85 underline underline-offset-4">Read the story</Link>}
                         {v.url !== "#" && (
                           <a href={v.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}
                             className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em]"
@@ -1355,7 +1299,7 @@ const Work = () => {
   return (
     <PageTransition>
 
-      <WorkReel projects={DATA.projects} stories={Object.keys(STORIES)} />
+      <WorkReel projects={DATA.projects} />
 
       {/* ── VENTURES ── */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12 pt-16 md:pt-20 pb-6 md:pb-8 border-t border-white/[0.05]">

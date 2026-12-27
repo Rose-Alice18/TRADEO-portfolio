@@ -1,0 +1,74 @@
+/// <reference types="vite/client" />
+import React, { useRef, useState } from "react";
+import { motion } from "motion/react";
+import { scrollToY } from "./smoothScroll";
+
+interface Kind { name: string; short: string; role: string; words: string }
+
+// ── Only words the person has written or agreed to go here ──
+const APPROVED: Kind[] = [];
+
+// Drafts live in a folder that is never published, so they show on her computer and nowhere else
+const drafts = Object.values(import.meta.glob("../saved-not-committed/kind-words-drafts.ts", { eager: true, import: "default" }) as Record<string, Kind[]>)[0] ?? [];
+const PEOPLE = [...APPROVED, ...drafts.filter(d => !APPROVED.some(a => a.name === d.name))];
+
+// Envelope, its shaded side, its lining, and the drawing on its stamp
+const PAPERS = [
+  { face: "#ff9db0", fold: "#f58aa0", lining: "#b3124f", stamp: <><circle cx="17" cy="22" r="9" /><circle cx="27" cy="28" r="9" fillOpacity=".6" /></> },
+  { face: "#b9c4ff", fold: "#a5b2f7", lining: "#2340c7", stamp: <><path d="M12 34L22 16l10 12-20 6z" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="34" r="4" /><circle cx="22" cy="16" r="4" /><circle cx="32" cy="28" r="4" /></> },
+  { face: "#ffd84d", fold: "#f4c833", lining: "#e2571e", stamp: <>{[0, 72, 144, 216, 288].map(a => <ellipse key={a} cx="22" cy="16" rx="5" ry="8" transform={`rotate(${a} 22 25)`} />)}</> },
+  { face: "#9be5c5", fold: "#82d6b2", lining: "#0a6e4a", stamp: <path d="M9 37V30h9v-7h9v-7h9v21z" /> },
+];
+const EASE: [number, number, number, number] = [0.3, 0.9, 0.3, 1];
+
+/** Kind words as letters: press a sealed envelope and it comes forward, opens, and the letter slides out. */
+export const KindWords = () => {
+  const [open, setOpen] = useState(0);
+  const table = useRef<HTMLDivElement>(null);
+  const choose = (i: number) => {
+    setOpen(i);
+    // On small screens the letter opens above the envelope that was pressed: bring it into view
+    const top = table.current!.getBoundingClientRect().top;
+    if (top < 110) scrollToY(top + scrollY - 120, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 0.9);
+  };
+  if (!PEOPLE.length) return null;
+  const waiting = PEOPLE.map((_, i) => i).filter(i => i !== open);
+  return (
+    <section aria-label="Kind words" className="letters relative mx-auto max-w-[1400px] mb-28 md:mb-44">
+      <h2 className="px-4 sm:px-6 lg:absolute lg:left-28 lg:top-8 lg:px-0 font-serif font-light tracking-tight leading-[1.02] text-[2.6rem] md:text-6xl xl:text-7xl">Letters from<br />people I've<br className="max-lg:hidden" /> worked with</h2>
+      <div ref={table} className="letters-table relative">
+        {PEOPLE.map((person, i) => {
+          const isOpen = i === open;
+          return <Letter key={person.name} person={person} paper={PAPERS[i % PAPERS.length]} open={isOpen} slot={waiting.indexOf(i)} onOpen={() => choose(i)} />;
+        })}
+      </div>
+    </section>
+  );
+};
+
+const Letter = ({ person, paper, open, slot, onOpen }: { person: Kind; paper: (typeof PAPERS)[number]; open: boolean; slot: number; onOpen: () => void; key?: string }) => (
+  <div className="letter" data-open={open || undefined} data-slot={open ? undefined : slot}
+    style={{ "--face": paper.face, "--fold": paper.fold, "--lining": paper.lining } as React.CSSProperties}>
+    <div className="letter-back" />
+    <motion.div aria-hidden className="letter-flap" initial={false} animate={{ rotateX: open ? 180 : 0, zIndex: open ? 1 : 4 }}
+      transition={{ rotateX: { duration: 0.5, delay: open ? 0.45 : 0.3, ease: "easeInOut" }, zIndex: { duration: 0, delay: open ? 0.7 : 0.55 } }}>
+      <svg viewBox="0 0 100 56" preserveAspectRatio="none"><path className="flap-out" d="M0 0h100L54 53q-4 4-8 0z" /></svg>
+      <svg viewBox="0 0 100 56" preserveAspectRatio="none" className="flap-in"><path d="M0 0h100L54 53q-4 4-8 0z" /></svg>
+    </motion.div>
+    <motion.figure className="letter-page" aria-hidden={!open} initial={false} animate={{ y: open ? "var(--rise)" : "0%" }}
+      transition={{ duration: open ? 0.8 : 0.4, delay: open ? 0.85 : 0, ease: EASE }}>
+      <blockquote>{person.words.replace(/"([^"]*)"/g, "‘$1’")}</blockquote>
+      <figcaption><b>{person.name}</b><span>{person.role}</span></figcaption>
+    </motion.figure>
+    <svg aria-hidden className="letter-pocket" viewBox="0 0 100 64" preserveAspectRatio="none">
+      <path d="M0 0L52 38 0 64zM100 0L48 38l52 26z" fill="var(--fold)" />
+      <path d="M0 64L46 31q4-3 8 0l46 33z" fill="var(--face)" />
+    </svg>
+    <div aria-hidden className="letter-front">
+      <svg className="letter-stamp" viewBox="0 0 44 50"><rect width="44" height="50" rx="2" fill="#fff8ea" /><rect x="3.5" y="3.5" width="37" height="43" fill="var(--lining)" /><g fill="#fff8ea" color="#fff8ea">{paper.stamp}</g></svg>
+      <svg className="letter-mark" viewBox="0 0 90 50"><circle cx="25" cy="25" r="20" /><circle cx="25" cy="25" r="14" /><path d="M46 15q6-5 12 0t12 0 12 0M46 25q6-5 12 0t12 0 12 0M46 35q6-5 12 0t12 0 12 0" /></svg>
+      <p>From {person.short}</p>
+    </div>
+    {!open && <button type="button" className="letter-press" aria-label={`Open the letter from ${person.name}`} onClick={onOpen} />}
+  </div>
+);

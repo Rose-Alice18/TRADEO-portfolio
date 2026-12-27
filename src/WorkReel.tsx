@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -20,7 +19,7 @@ const isRepository = (link: string) => /github\.com\/[^/]+\/[^/]+/.test(link);
 const isSite = (link: string) => !!link && !link.includes("github.com");
 
 /** Opens the Work page: scrolling flies through the projects, and each brings its own colour. */
-export const WorkReel = ({ projects, stories }: { projects: Project[]; stories: string[] }) => {
+export const WorkReel = ({ projects }: { projects: Project[] }) => {
   const root = useRef<HTMLElement>(null);
   const jump = useRef((_: number) => {});
 
@@ -175,16 +174,11 @@ export const WorkReel = ({ projects, stories }: { projects: Project[]; stories: 
             <h2 data-rise className="font-display font-black tracking-tighter leading-[0.95] whitespace-nowrap pb-[0.16em] text-[min(12vw,calc(var(--fit)*2))] md:text-[min(8vw,14vh,var(--fit))]" style={{ "--fit": `${78 / p.title.length}vw` } as React.CSSProperties}>{p.title}</h2>
             <p data-rise className="hidden md:block mt-2 text-base xl:text-lg font-semibold">{p.category}, {p.year}</p>
             <p data-rise className="md:mt-3 md:max-w-[34rem] text-base xl:text-lg leading-snug md:leading-relaxed text-pretty max-md:line-clamp-3">{firstSentence(p.description)}</p>
-            <div data-rise className="mt-4 md:mt-6 flex flex-wrap items-center gap-x-5">
             {(isSite(p.link) || isRepository(p.link)) && (
-              <a href={p.link} target="_blank" rel="noreferrer" className="pointer-events-auto inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-[#17171c] text-white font-semibold hover:bg-white hover:text-[#17171c] transition-colors">
+              <a data-rise href={p.link} target="_blank" rel="noreferrer" className="pointer-events-auto mt-4 md:mt-6 inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-[#17171c] text-white font-semibold hover:bg-white hover:text-[#17171c] transition-colors">
                 {isSite(p.link) ? `Visit ${p.title}` : "See the code"}<ArrowUpRight size={16} aria-hidden />
               </a>
             )}
-            {stories.includes(p.id) && (
-              <Link to={`/work/${p.id}`} aria-label={`Read the story of ${p.title}`} className="pointer-events-auto inline-flex items-center min-h-11 font-semibold underline underline-offset-4 decoration-2 decoration-[#17171c]/35 hover:decoration-[#17171c]">Read the story</Link>
-            )}
-            </div>
           </div>
         </div>
       ))}

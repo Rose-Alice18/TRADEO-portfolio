@@ -503,3 +503,20 @@ html[data-film][data-light] button.site-chrome {
 .reel-index button { opacity: 0.7; font-weight: 500; transition: opacity 0.3s; }
 .reel-index button:hover, .reel-index button[aria-current] { opacity: 1; }
 .reel-index button[aria-current] { font-weight: 700; }
+
+/* Kind words (KindWords.tsx). --p runs from 0 to 1 as a quote is scrolled past, --n is its number of words, --i a word's place. */
+.kind-word {
+  --lit: calc(var(--p, 1) * (var(--n) + 6) - var(--i));
+  opacity: clamp(0.3, var(--lit), 1);
+  color: color-mix(in oklab, #fff clamp(0%, calc((var(--lit) - 1) * 20%), 100%), var(--tint));
+}
+/* A second copy in the person's colour, seen only in a soft circle around the mouse */
+.kind-paint {
+  color: var(--tint);
+  opacity: 0;
+  transition: opacity 0.5s;
+  mask-image: radial-gradient(circle 190px at var(--mx, 50%) var(--my, 50%), #000 45%, transparent);
+}
+@media (hover: hover) {
+  .kind-quote:hover .kind-paint { opacity: 1; }
+}

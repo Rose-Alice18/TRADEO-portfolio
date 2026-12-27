@@ -12,7 +12,9 @@ The phone menu is `src/MobileMenu.tsx` (white, no pink: she asked; the current p
 
 The music button must always be in sight on phones (she thought it was missing when it hid on scroll). Nothing may depend on hover alone: phones have none (`src/FramePortraits.tsx`).
 
-**Project stories** (`src/ProjectStory.tsx`, at /work/perpway, /work/agent-mrika, /work/saynest) use only facts from her CV. **CV:** `public/Roseline-Tsatsu-CV.pdf`, no phone number. **Kind words from others:** only words the person really wrote or approved; never write a quote and publish it under a real name.
+**No separate pages for projects:** she had them removed, a portfolio should not have so many pages. **CV:** `public/Roseline-Tsatsu-CV.pdf`, no phone number. **Kind words from others:** only words the person really wrote or approved; never write a quote and publish it under a real name. They are on Home in large type, all readable without a click (`src/KindWords.tsx`); the envelope version hid the words and did not fit the page (saved in `reference/letters-design/`); she confirmed all four people said yes (December 2026). Changed words need a new yes.
+
+**Numbers on Home** are `src/DotNumbers.tsx` (dots draw each number, all visible together): ventures, projects and roles, because they must reflect her; user counts, test scores and NCUR were rejected there. She wants the site itself to prove she can design, so no bland sections.
 
 ## Name: get this right
 - Her name is **Roseline Tsatsu** (or **Rose Tsatsu**). Always first name first: ROSELINE, then TSATSU. Never surname first.
