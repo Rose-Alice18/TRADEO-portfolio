@@ -70,6 +70,7 @@ import { StoryTimeline } from "./StoryTimeline";
 import { StoryEnding } from "./StoryEnding";
 import { SocialFan } from "./SocialFan";
 import { WorkReel } from "./WorkReel";
+import { NotFound } from "./NotFound";
 import { VenturesRail } from "./VenturesRail";
 import { resetScroll, setScrollLocked, useSmoothScroll } from "./smoothScroll";
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
@@ -917,11 +918,23 @@ const PageTransition = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
+// What the browser tab and Google show for each page. The home page's is the one in index.html.
+const HOME_TITLE = typeof document === "undefined" ? "" : document.title;
+const TITLES: Record<string, string> = {
+  "/": HOME_TITLE,
+  "/work": "Work · Roseline Tsatsu",
+  "/about": "My story · Roseline Tsatsu",
+  "/beyond": "Beyond the code · Roseline Tsatsu",
+  "/contact": "Connect · Roseline Tsatsu",
+};
+
 const AnimatedRoutes = () => {
   const location = useLocation();
   const firstPath = useRef(location.pathname);
   useEffect(() => {
     if (location.pathname !== firstPath.current) hasNavigated = true;
+    const path = location.pathname.replace(/(.)\/+$/, "$1"); // "/work/" is the same page as "/work"
+    document.title = TITLES[path] ?? "Page not found · Roseline Tsatsu";
   }, [location.pathname]);
 
   return (
@@ -934,6 +947,7 @@ const AnimatedRoutes = () => {
           <Route path="/about" element={<TimelinePage />} />
           <Route path="/beyond" element={<BeyondTheCode />} />
           <Route path="/contact" element={<Connect />} />
+          <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
         </Routes>
       </React.Fragment>
     </AnimatePresence>
