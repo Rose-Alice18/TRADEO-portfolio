@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { createStoryFilm } from "./filmScenes.js";
+import { EndButtons, glideTo, PlayIcon, SpeedButton, storySpeed } from "./StorySpeed";
 
 // ── Edit the words here. Keep all 20 scenes, in this order: each belongs to a drawing in filmScenes.js ──
 interface Caption { when?: string; title: string; text: React.ReactNode; dark?: boolean }
@@ -39,7 +40,7 @@ const CAPTIONS: Caption[] = [
   { when: "Now, Veelake AI", title: "Today I'm building Veelake AI.",
     text: "I'm co-founder and Chief Business Officer. I also run our short videos explaining trending Ghanaian stories." },
   { when: "Now, some of the projects I'm working on", title: "I love projects that solve real problems.", dark: true,
-    text: <>SunHarv dries tomatoes and peppers with about 25 women in Techiman. <a href="https://saynest.me" target="_blank" rel="noreferrer">SayNest</a> helps people look up, hear and keep new words. And I'm not done: there are many more to come.</> },
+    text: <><a href="https://saynest.me" target="_blank" rel="noreferrer">SayNest</a> helps people look up, hear and keep new words. SunHarv dries tomatoes and peppers in Techiman. <span className="film-more">And I'm not done: there are many more to come.</span></> },
   { when: "Now, national service", title: "I'm back in the library.",
     text: "The library prefect from Keta is now a library assistant at Ashesi's Warren Library." },
   { title: "Now you know me a little.",
@@ -48,6 +49,12 @@ const CAPTIONS: Caption[] = [
 
 // One per scene; blank = no link of its own
 const CHAPTER_LINKS = ["Keta", "Convent", "", "St. Rose's", "Ashesi", "Service", "", "", "", "", "Ventures", "", "", "", "", "", "Now", "", "Library", "Home"];
+
+// Small phones only have room for the first sentence (filmScenes.js decides)
+const FirstThenMore = ({ text }: { text: string }) => {
+  const [first, ...rest] = text.split(/(?<=\.) (?=[A-Z])/);
+  return <>{first}{rest.length > 0 && <span className="film-more"> {rest.join(" ")}</span>}</>;
+};
 
 /** Her life as one continuous drawn film that follows the scroll. */
 export const StoryFilm = () => {
@@ -66,13 +73,13 @@ export const StoryFilm = () => {
     film.current = createStoryFilm({
       section: root, stage: stage.current!, canvas: canvas.current!, captions: [...root.querySelectorAll<HTMLElement>(".film-caption")],
       links, playButton: play.current!, hint: hint.current!, cardLink: cardLink.current!,
-      timeline: document.getElementById("timeline")!, finale: document.getElementById("mystique")!,
+      timeline: document.getElementById("timeline")!, finale: document.getElementById("mystique")!, speed: storySpeed,
     });
     return () => { film.current?.destroy(); film.current = null; };
   }, []);
 
   return (
-      <section ref={section} aria-label="My story" className="relative" style={{ height: "2384vh" }}>
+      <section ref={section} aria-label="My story" className="relative" style={{ height: "1650vh" }}>
         <div ref={stage} className="film-stage sticky top-0 h-[100svh] overflow-hidden bg-[#1c3fc4] text-white">
           <canvas ref={canvas} role="img" className="absolute inset-0 block h-full w-full"
             aria-label="An illustrated film. Waves at Keta become the lines of a library card, a paper plane, a rose in a flask, the hills of Berekuso and a road. The road becomes one line that draws each job and venture, until a drying mat becomes a bookcase, and a book opens back onto the sea at Keta." />
@@ -82,7 +89,7 @@ export const StoryFilm = () => {
               <div key={c.title} className={"film-caption" + (c.dark ? " text-[#1b1238]" : "") + (i === 0 || i === CAPTIONS.length - 1 ? " film-high" : "")}>
                 {c.when && <p className="film-when">{c.when}</p>}
                 <Heading>{c.title}</Heading>
-                <p>{c.text}</p>
+                <p>{typeof c.text === "string" ? <FirstThenMore text={c.text} /> : c.text}</p>
               </div>
             );
           })}
@@ -94,14 +101,16 @@ export const StoryFilm = () => {
             <svg viewBox="0 0 24 24" aria-hidden><path d="M12 4v15M6 13l6 6 6-6" /></svg>
           </button>
           <div className="film-bar">
-            <button ref={play} type="button" className="film-play" onClick={() => film.current?.toggle()}>Play the story</button>
+            <button ref={play} type="button" className="film-play" aria-label="Play the story" onClick={() => film.current?.toggle()}><PlayIcon /></button>
             <span className="film-steps">
               <button type="button" aria-label="Previous chapter" onClick={() => film.current?.step(-1)}><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button>
               <button type="button" aria-label="Next chapter" onClick={() => film.current?.step(1)}><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></button>
             </span>
+            <SpeedButton />
+            <EndButtons first={() => film.current?.stop()} />
+            <button type="button" className="film-timeline" data-glide onClick={() => { film.current?.stop(); glideTo("timeline"); }}>Timeline</button>
             <nav aria-label="Chapters">
               {CHAPTER_LINKS.map((name, i) => name && <button key={name} type="button" data-chapter={i} onClick={() => film.current?.go(i)}>{name}</button>)}
-              <button type="button" className="film-timeline" onClick={() => film.current?.toTimeline()}>Timeline</button>
             </nav>
           </div>
         </div>

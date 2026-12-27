@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Wave } from "./KetaScene";
+import { EndButtons, SpeedButton } from "./StorySpeed";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -74,8 +75,8 @@ export const StoryEnding = ({ email, linkedin, github }: Contact) => {
 
         <div className="absolute left-6 right-6 landscape:left-[max(6.5vw,96px)] landscape:right-auto bottom-[92px] landscape:bottom-[6%]">
           <h3 className="font-serif font-light tracking-tight leading-none text-3xl md:text-4xl">Say hello.</h3>
-          <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-1">
-            <a href={`mailto:${email}`} className="inline-flex items-center min-h-11 px-5 rounded-full bg-[#ffe9b8] text-[#1b1238] font-semibold hover:bg-white transition-colors">{email}</a>
+          <div className="mt-4 flex flex-wrap items-center gap-x-6 max-[280px]:gap-x-3 gap-y-1 max-[280px]:text-xs">
+            <a href={`mailto:${email}`} className="inline-flex items-center min-h-11 px-5 max-[280px]:px-3 rounded-full bg-[#ffe9b8] text-[#1b1238] font-semibold hover:bg-white transition-colors">{email}</a>
             {[["LinkedIn", linkedin], ["GitHub", github]].map(([name, url]) => (
               <a key={name} href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 min-h-11 font-medium underline underline-offset-4 decoration-[#ffe9b8]/50 hover:decoration-[#ffe9b8]">
                 {name}<ArrowUpRight size={16} aria-hidden />
@@ -83,6 +84,7 @@ export const StoryEnding = ({ email, linkedin, github }: Contact) => {
             ))}
           </div>
         </div>
+        <div className="film-bar film-bar-end"><EndButtons only="top" /><SpeedButton /></div>
       </div>
     </section>
   );

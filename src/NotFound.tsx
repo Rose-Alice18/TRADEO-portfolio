@@ -12,7 +12,7 @@ const BOOKS: ([string, number, number] | null)[] = [
 export const NotFound = () => (
   <main className="min-h-[100svh] flex flex-col md:justify-center px-6 md:px-12 lg:pl-28 pt-28 md:pt-32 pb-28 md:pb-24 max-w-[1400px] mx-auto">
     <div aria-hidden className="w-full max-w-3xl">
-      <div className="flex items-end gap-[0.6%] h-[17svh] md:h-[32svh] px-[2%]">
+      <div className="flex items-end gap-[0.6%] h-[13svh] md:h-[32svh] px-[2%]">
         {BOOKS.map((book, i) => book ? (
           <motion.div key={i} className="relative origin-bottom rounded-t-[3px]" style={{ backgroundColor: book[0], height: `${book[1]}%`, flex: book[2] }}
             initial={{ scaleY: 0 }} animate={{ scaleY: 1, rotate: i === 7 ? -9 : 0 }}

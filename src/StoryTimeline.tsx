@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { KetaScene } from "./KetaScene";
+import { EndButtons, PlayIcon, SpeedButton, storySpeed } from "./StorySpeed";
 import { scrollToY } from "./smoothScroll";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -15,6 +16,7 @@ interface Moment {
   picture: string;  // a file in public/images/story, or any image address. Swap a drawing for a real photo here.
   small?: boolean;
   link?: string;
+  linkName?: string; // when the link isn't to the title itself
 }
 
 // ── Edit the timeline here. Keep it in date order ──
@@ -65,11 +67,11 @@ const MOMENTS: Moment[] = [
     text: "Co-founder and Chief Business Officer." },
   { when: "Since September 2026", title: "Warren Library, Ashesi", picture: "warren-library.webp",
     text: "Library assistant, for national service. The library prefect is back in the library." },
-  { when: "Since November 2026", title: "SunHarv, Techiman", picture: "sunharv.webp",
-    text: "Technical and Production Lead on a shared solar drying hub for farmers and traders." },
-  { when: "Working on it now", title: "SayNest", picture: "saynest.webp", link: "https://saynest.me",
-    text: "A place to look up new words, hear how they're said, and keep them so they stick." },
+  { when: "Now", title: "Some of the projects I'm working on", picture: "saynest.webp", link: "https://saynest.me", linkName: "SayNest",
+    text: "SayNest, for looking up and keeping new words. SunHarv, a solar drying project in Techiman." },
 ];
+
+const SCREENS_A_SECOND = 0.34; // how fast it plays at normal speed
 
 const source = (picture: string) => (/^(https?:|\/)/.test(picture) ? picture : `/images/story/${picture}`);
 
@@ -79,7 +81,7 @@ const YEARS = MOMENTS.flatMap((m, i) => (m.year ? [{ name: m.year, index: i }] :
 export const StoryTimeline = () => {
   const list = useRef<HTMLOListElement>(null);
   const line = useRef<HTMLDivElement>(null);
-  const player = useRef({ toggle: () => {}, play: (_: 1 | -1) => {}, go: (_: number) => {} });
+  const player = useRef({ toggle: () => {}, play: (_: 1 | -1) => {}, go: (_: number) => {}, pause: () => {} });
   const [playing, setPlaying] = useState<0 | 1 | -1>(0); // 1 travels down the timeline, -1 back up
   const [showBar, setShowBar] = useState(false);
   const [year, setYear] = useState(YEARS[0].name);
@@ -119,13 +121,13 @@ export const StoryTimeline = () => {
     const pause = () => { cancelAnimationFrame(frame); frame = 0; setPlaying(0); };
     const go = (i: number) => {
       pause();
-      const y = stopAt(i), seconds = still ? 0 : Math.min(2.4, 0.9 + Math.abs(y - scrollY) / innerHeight * 0.14);
+      const y = stopAt(i), seconds = still ? 0 : Math.min(1.6, 0.7 + Math.abs(y - scrollY) / innerHeight * 0.08) / storySpeed();
       scrollToY(y, seconds);
     };
     const tick = (now: number) => {
       const seconds = Math.min(0.05, (now - last) / 1000);
       last = now;
-      position += direction * innerHeight * 0.22 * seconds;
+      position += direction * innerHeight * SCREENS_A_SECOND * storySpeed() * seconds;
       const end = stopAt(direction > 0 ? items.length - 1 : 0);
       const arrived = direction > 0 ? position >= end : position <= end;
       scrollToY(arrived ? end : position, 0);
@@ -142,6 +144,7 @@ export const StoryTimeline = () => {
     };
     player.current = {
       go,
+      pause,
       // An arrow starts that way, turns the journey round, or pauses it if it was already going that way
       play: way => (frame && direction === way ? pause() : play(way)),
       // Play carries on the way it was last going; from the very end it starts again
@@ -189,7 +192,7 @@ export const StoryTimeline = () => {
                   <p className="mb-2 font-medium">{m.when}</p>
                   <h3 className="font-serif tracking-tight leading-tight text-[1.75rem] md:text-3xl text-balance">{m.title}</h3>
                   <p className="mt-3 text-base md:text-[17px] leading-relaxed">{m.text}</p>
-                  {m.link && <a href={m.link} target="_blank" rel="noreferrer" className="inline-block mt-3 py-1 font-medium underline underline-offset-4 decoration-2 decoration-[#b3124f]">Visit {m.title}</a>}
+                  {m.link && <a href={m.link} target="_blank" rel="noreferrer" className="inline-block mt-3 py-1 font-medium underline underline-offset-4 decoration-2 decoration-[#b3124f]">Visit {m.linkName ?? m.title}</a>}
                 </motion.div>
                 <motion.img src={source(m.picture)} alt="" loading="lazy" width={760} height={760}
                   initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.8, delay: 0.08 }}
@@ -203,13 +206,15 @@ export const StoryTimeline = () => {
 
       <div className="sticky bottom-0 h-0 z-20">
         <div className={"film-bar transition-[opacity,visibility] duration-300 " + (showBar ? "" : "opacity-0 invisible")}>
-          <button type="button" className="film-play" onClick={() => player.current.toggle()}>
-            {playing ? "Pause" : <>Play<span className="max-sm:hidden"> the timeline</span></>}
+          <button type="button" className="film-play" data-playing={playing !== 0 || undefined} aria-label={playing ? "Pause" : "Play the timeline"} onClick={() => player.current.toggle()}>
+            <PlayIcon />
           </button>
           <span className="film-steps">
             <button type="button" aria-label="Play upwards" aria-pressed={playing === -1} onClick={() => player.current.play(-1)}><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" /></svg></button>
             <button type="button" aria-label="Play downwards" aria-pressed={playing === 1} onClick={() => player.current.play(1)}><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" /></svg></button>
           </span>
+          <SpeedButton />
+          <EndButtons first={() => player.current.pause()} />
           <nav aria-label="Years">
             {YEARS.map(y => <button key={y.name} type="button" aria-current={y.name === year ? "step" : undefined} onClick={() => player.current.go(y.index)}>{y.name}</button>)}
           </nav>

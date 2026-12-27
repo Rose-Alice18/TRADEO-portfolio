@@ -3,7 +3,7 @@
    Words live in StoryFilm.tsx; timing is in CH and in each scene below. */
 import { scrollToY } from "./smoothScroll";
 
-export function createStoryFilm({ section: sec, stage, canvas: cv, captions: caps, links, playButton: btn, hint, cardLink, timeline, finale }) {
+export function createStoryFilm({ section: sec, stage, canvas: cv, captions: caps, links, playButton: btn, hint, cardLink, timeline, finale, speed }) {
 const g=cv.getContext('2d');
 const END=45,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // chapter link (blank = no link of its own), caption in, caption out, resting point
@@ -20,10 +20,15 @@ const rnd=n=>{const x=sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 let W,H,S,AX,AY,tall,T=0,now=0,grain;
 
 // upright screens: the biggest drawing that fits between each scene's words and the buttons
-const room=()=>max(.2,min(W/800,H/1420,...caps.slice(1,-1).map((e,i)=>(H-98-e.offsetTop-e.offsetHeight)/(410+(i==2?515:345)))));
+const room=()=>max(.1,min(W/800,H/1420,...caps.slice(1,-1).map((e,i)=>(H-98-e.offsetTop-e.offsetHeight)/(410+(i==2?515:345)))));
+// On small phones the words give way first: a little smaller, then only each scene's first sentence
+function fitWords(){
+  const want=min(.29,W/800);
+  for(const[k,short]of[[1,0],[.93,0],[.87,0],[.93,1],[.87,1],[.8,1]]){stage.style.setProperty('--words',k);stage.toggleAttribute('data-short',!!short);if(!tall||room()>=want)break}
+}
 function size(){
   W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;const d=min(devicePixelRatio||1,2,Math.sqrt(5.5e6/(W*H)));cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
-  tall=W/H<=1;S=tall?room():min(H/1080,W/1600);AX=W*(tall?.5:.7);AY=tall?max(H*.64,H-88-410*S):H*.53;
+  tall=W/H<=1;fitWords();S=tall?room():min(H/1080,W/1600);AX=W*(tall?.5:.7);AY=tall?max(H*.64,H-88-410*S):H*.53;
   if(grain)return;
   const n=document.createElement('canvas');n.width=n.height=256;const c=n.getContext('2d'),im=c.createImageData(256,256);
   for(let i=0;i<65536;i++){const v=rnd(i)*255;im.data.set([v,v,v,30],i*4)}c.putImageData(im,0,0);grain=g.createPattern(n,'repeat');
@@ -327,7 +332,7 @@ function shelf(){
     const w=seg(39.8,40.5);if(w>0)at(tall?-215:-230,lerp(900,455,w),1.45,0,()=>girl(true));
   });
 }
-// SunHarv is one project of several: a name tag for the mat, a SayNest word card on top of a pile, and an empty card for what's next
+// Several projects: a name tag for the mat (SunHarv), a SayNest word card on top of a pile, and an empty card for what's next
 let lift=0,hovered=false; // the SayNest card rises under the cursor; cardLink is the real link laid over it
 cardLink.onpointerenter=()=>{hovered=true};cardLink.onpointerleave=()=>{hovered=false};
 function projects(){
@@ -408,10 +413,9 @@ function draw(){
 
 /* ---------- words, chapters, scroll ---------- */
 const span=()=>sec.offsetHeight-stage.offsetHeight,topOf=()=>sec.getBoundingClientRect().top+scrollY;
-let cur=-1,playing=false,last=0,pos=0,aim=0,aimUntil=0,raf=0;
-const go=i=>{const y=topOf()+toU(CH[i][3])/UEND*span(),d=min(2.6,1.2+abs(y-scrollY)/innerHeight*.12);aim=i;aimUntil=performance.now()+d*1000;scrollToY(y,still?0:d)};
-const step=d=>{stop();const from=performance.now()<aimUntil?aim:cur;if(from+d>=CH.length)scrollToY(timeline.getBoundingClientRect().top+scrollY,still?0:1.4);else go(max(0,from+d))};
-const toTimeline=()=>{stop();scrollToY(timeline.getBoundingClientRect().top+scrollY,0)};
+let cur=-1,playing=false,last=0,pos=0,aim=0,aimUntil=0,raf=0,rate=0;
+const go=i=>{const y=topOf()+toU(CH[i][3])/UEND*span(),d=min(1.7,.8+abs(y-scrollY)/innerHeight*.08)/speed();aim=i;aimUntil=performance.now()+d*1000;scrollToY(y,still?0:d)};
+const step=d=>{stop();const from=performance.now()<aimUntil?aim:cur;if(from+d>=CH.length)scrollToY(timeline.getBoundingClientRect().top+scrollY,still?0:1.1/speed());else go(max(0,from+d))};
 function words(){
   let best=0;CH.forEach((c,i)=>{if(T>=c[1]-.35)best=i;const e=caps[i];if(!e)return;const k=min(ez(cl((T-c[1])/.35)),1-ez(cl((T-c[2])/.35)));e.style.visibility=k>0?'visible':'hidden';e.style.opacity=k;const y=(T<c[1]+.35?1-k:k-1)*26;e.style.transform=tall?`translateY(${y}px)`:`translateY(calc(-50% + ${y}px))`});
   if(best!=cur){cur=best;let on=cur;while(!links[on])on--;links.forEach((a,i)=>a&&(i==on?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current')))}
@@ -430,18 +434,20 @@ function invite(ms,goal){
   if(on){const w=start?(matchMedia('(pointer:coarse)').matches?'Swipe up to begin':'Scroll to begin the story'):'Keep scrolling';if(hint.firstChild.textContent!==w)hint.firstChild.textContent=w}
   hint.toggleAttribute('data-on',on);
 }
-const stop=()=>{playing=false;btn.textContent=innerWidth<=480?'Play':T>=END-.1?'Play again':'Play the story'};
-const toggle=()=>{if(playing)return stop();if(T>=END-.1){scrollToY(topOf(),0);T=0;pos=topOf()}else pos=max(scrollY,topOf());aimUntil=0;playing=true;btn.textContent='Pause'};
+const stop=()=>{playing=false;rate=0;btn.removeAttribute('data-playing');btn.setAttribute('aria-label',T>=END-.1?'Play the story again':'Play the story')};
+const toggle=()=>{if(playing)return stop();if(T>=END-.1){scrollToY(topOf(),0);T=0;pos=topOf()}else pos=max(scrollY,topOf());aimUntil=0;playing=true;btn.setAttribute('data-playing','');btn.setAttribute('aria-label','Pause')};
 const off=new AbortController();
 for(const e of['wheel','touchmove'])addEventListener(e,()=>{aimUntil=0;if(playing)stop()},{passive:true,signal:off.signal});
 addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d||e.altKey||e.ctrlKey||e.metaKey||scrollY>topOf()+span()+10)return;e.preventDefault();step(d)},{signal:off.signal});
 function frame(ms){
   raf=requestAnimationFrame(frame);
   const dt=min(.05,(ms-last)/1000||0);last=ms;
-  if(playing){pos+=span()/UEND*dt*.6;scrollToY(pos,0);if(pos>=topOf()+span())stop()}
+  if(playing){ // unhurried while there are words to read, quick in between
+    const want=CH.some(c=>T>c[1]&&T<c[2]-.1)?.65:1.6;rate+=(want-rate)*(1-Math.exp(-dt*6));
+    pos+=span()/UEND*dt*rate*speed();scrollToY(pos,0);if(pos>=topOf()+span())stop()}
   const r=sec.getBoundingClientRect(),goal=toT(cl(-r.top/span())*UEND);
   if(r.bottom>0){
-    if(still){let n=0;CH.forEach((c,i)=>{if(goal>=c[1]-.6)n=i});T=CH[n][3]}else{T+=(goal-T)*(1-Math.exp(-dt*9));if(abs(goal-T)<.0005)T=goal;now=ms/1000}
+    if(still){let n=0;CH.forEach((c,i)=>{if(goal>=c[1]-.6)n=i});T=CH[n][3]}else{if(abs(goal-T)>25)T=goal; /* a jump from one end of the page to the other */T+=(goal-T)*(1-Math.exp(-dt*9));if(abs(goal-T)<.0005)T=goal;now=ms/1000}
     draw();words();invite(ms,goal);
   }
   menu(r.bottom>innerHeight*.4);
@@ -450,5 +456,5 @@ const observer=new ResizeObserver(size);observer.observe(cv);size();
 document.fonts?.load('500 56px Caveat').catch(()=>{});
 document.fonts?.ready.then(()=>off.signal.aborted||size());
 stop();raf=requestAnimationFrame(frame);
-return{go:i=>{stop();go(i)},step,toggle,toTimeline,destroy(){cancelAnimationFrame(raf);off.abort();observer.disconnect();document.documentElement.removeAttribute('data-light');document.documentElement.removeAttribute('data-film')}};
+return{go:i=>{stop();go(i)},step,stop,toggle,destroy(){cancelAnimationFrame(raf);off.abort();observer.disconnect();document.documentElement.removeAttribute('data-light');document.documentElement.removeAttribute('data-film')}};
 }

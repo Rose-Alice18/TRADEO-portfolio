@@ -9,14 +9,14 @@ gsap.registerPlugin(ScrollTrigger);
 interface Project { id: string; title: string; category: string; description: string; image: string; link: string; year: string }
 
 // The whole screen takes the colour of the project in front. All are pale enough for dark text.
-const COLOURS: Record<string, string> = {
-  saynest: "#ffd84d", laundry: "#9cc4ff", chatchain: "#c9b5ff", scrib: "#ffb27a", "doc-ai": "#a5efe3",
+export const COLOURS: Record<string, string> = {
+  saynest: "#ffd84d", bashco: "#8ed8ee", "agent-mrika": "#b9c4ff", "lylu-summary": "#ffb3d1", sports: "#a8e0a4", laundry: "#9cc4ff", chatchain: "#c9b5ff", scrib: "#ffb27a", "doc-ai": "#a5efe3",
   "fit-inspire": "#ff9db0", pharmavault: "#b9e88f", josephine: "#f6d9b0", "ghana-gov": "#ffcf5c", breathtrack: "#a9dcff", recipe: "#ffb8a0",
 };
 const colourOf = (p: Project) => COLOURS[p.id] ?? "#dfe3e8";
 const firstSentence = (text: string) => text.split(/(?<=\.) /)[0];
 const isRepository = (link: string) => /github\.com\/[^/]+\/[^/]+/.test(link);
-const isSite = (link: string) => !link.includes("github.com");
+const isSite = (link: string) => !!link && !link.includes("github.com");
 
 /** Opens the Work page: scrolling flies through the projects, and each brings its own colour. */
 export const WorkReel = ({ projects }: { projects: Project[] }) => {
@@ -37,22 +37,24 @@ export const WorkReel = ({ projects }: { projects: Project[] }) => {
       const bars = [...index.querySelectorAll<HTMLElement>("i")];
 
       // ── Camera fly-through ──
-      // Each card sits at depth i, to alternating sides. The camera moves forward with the scroll:
-      // a card grows and slides out towards its own side until it passes the edge of the screen.
+      // Each card sits at depth i. The camera moves forward with the scroll: a card grows and slides out
+      // past the left edge while the next arrives. At rest only one project is ever on screen.
       const FOCAL = 0.85; // lower = stronger zoom
       const MAX_SCALE = 9;
       let front = -1;
+      let shown = -2; // whose words are up; -1 while between two projects
 
       const render = (p: number) => {
-        const lane = innerWidth * (innerWidth < 768 ? 0.05 : 0.23);
+        // On wide screens the picture rests at the left margin; on phones it is centred
+        const wide = innerWidth >= 768;
+        const rest = wide ? Math.max(innerWidth * 0.065, 96) + cards[0].offsetWidth / 2 - innerWidth / 2 : 0;
         cards.forEach((card, i) => {
           const dz = i - p; // depth relative to the camera
-          const side = i % 2 === 0 ? -1 : 1;
           const scale = Math.min(MAX_SCALE, FOCAL / Math.max(0.09, FOCAL + dz));
           const gone = Math.min(1, -dz / 0.8);
-          const opacity = dz >= 0 ? dz <= 1 ? 1 - dz * 0.12 : Math.max(0, (2 - dz) * 0.88) : gone < 0.62 ? 1 : Math.max(0, 1 - (gone - 0.62) / 0.3);
+          const opacity = dz >= 0 ? Math.min(1, Math.max(0, (0.85 - dz) / 0.45)) : gone < 0.4 ? 1 : Math.max(0, 1 - (gone - 0.4) / 0.35);
           gsap.set(card, {
-            xPercent: -50, yPercent: -50, x: side * lane * scale, y: 26 * (dz > 0 ? Math.min(dz, 1.6) : 0),
+            xPercent: -50, yPercent: -50, x: rest * scale, y: 0,
             scale, opacity, zIndex: Math.round(200 - dz * 10), visibility: opacity <= 0.015 ? "hidden" : "visible", force3D: true,
           });
         });
@@ -60,16 +62,20 @@ export const WorkReel = ({ projects }: { projects: Project[] }) => {
         bars.forEach((bar, i) => { bar.style.transform = `scaleX(${Math.min(1, Math.max(0, p - i + 1))})`; });
 
         const now = Math.min(n - 1, Math.max(0, Math.round(p)));
-        if (now === front) return;
-        const first = front === -1;
-        front = now;
-        names.forEach((name, i) => name.toggleAttribute("aria-current", i === now));
-        index.scrollTo({ left: names[now].offsetLeft - 8, behavior: still || first ? "auto" : "smooth" }); // on phones the row slides along
+        if (now !== front) {
+          index.scrollTo({ left: names[now].offsetLeft - 8, behavior: still || front === -1 ? "auto" : "smooth" }); // on phones the row slides along
+          front = now;
+          names.forEach((name, i) => name.toggleAttribute("aria-current", i === now));
+        }
+        const up = still || Math.abs(p - now) < 0.28 ? now : -1;
+        if (up === shown) return;
+        const first = shown === -2;
+        shown = up;
         words.forEach((w, i) => {
-          const on = i === now;
+          const on = i === up;
           w.toggleAttribute("inert", !on);
-          gsap.to(w, { autoAlpha: on ? 1 : 0, duration: first || still ? 0 : on ? 0.45 : 0.15, overwrite: "auto" });
-          if (on && !first && !still) gsap.fromTo(w.querySelectorAll("[data-rise]"), { yPercent: 40 }, { yPercent: 0, duration: 0.6, ease: "power3.out", stagger: 0.05, overwrite: "auto" });
+          gsap.to(w, { autoAlpha: on ? 1 : 0, duration: first || still ? 0 : on ? 0.4 : 0.15, overwrite: "auto" });
+          if (on && !first && !still) gsap.fromTo(w.querySelectorAll("[data-rise]"), { y: 24 }, { y: 0, duration: 0.6, ease: "power3.out", stagger: 0.05, overwrite: "auto" });
         });
       };
       render(0);
@@ -120,24 +126,22 @@ export const WorkReel = ({ projects }: { projects: Project[] }) => {
       addEventListener("scroll", menu, { passive: true });
 
       // ── Plays by itself on arrival; any input hands control back ──
-      const badge = section.querySelector<HTMLElement>("[data-reel-autoplay]")!;
       const inputs = ["wheel", "touchstart", "pointerdown", "keydown"];
-      let tour: gsap.core.Tween | null = null;
+      let tour: gsap.core.Timeline | null = null;
       let tourDone = still;
       const endTour = () => {
         tourDone = true;
         tour?.kill();
         tour = null;
-        gsap.to(badge, { autoAlpha: 0, duration: 0.4, overwrite: "auto" });
         inputs.forEach(name => removeEventListener(name, endTour));
       };
       const timer = setTimeout(() => {
         if (tourDone || scrollY > 60) return; // already exploring
-        gsap.to(badge, { autoAlpha: 1, duration: 0.5 });
-        tour = gsap.to(window, {
-          scrollTo: { y: st.end, autoKill: true }, duration: (n - 1) * 3, ease: "power1.inOut", delay: 0.6,
-          onComplete: endTour, onInterrupt: endTour,
-        });
+        // It rests on each project long enough to read, then flies to the next
+        tour = gsap.timeline({ onComplete: endTour });
+        for (let i = 1; i < n; i++) tour.to(window, {
+          scrollTo: { y: st.start + (st.end - st.start) * i / (n - 1), autoKill: true, onAutoKill: endTour }, duration: 1.5, ease: "power2.inOut",
+        }, "+=2.6");
       }, 1500);
       inputs.forEach(name => addEventListener(name, endTour, { passive: true }));
 
@@ -152,43 +156,38 @@ export const WorkReel = ({ projects }: { projects: Project[] }) => {
   }, [projects]);
 
   return (
-    <section ref={root} aria-label="Selected projects" className="relative w-full h-[100svh] min-h-[560px] overflow-hidden text-[#17171c]" style={{ background: colourOf(projects[0]) }}>
+    <section ref={root} aria-label="Selected projects" className="relative w-full h-[100svh] min-h-[560px] overflow-hidden text-[#17171c]" style={{ background: colourOf(projects[0]), "--pic": "min(30vw, 45svh, calc((100svh - 290px) * 0.75))" } as React.CSSProperties}>
       <h1 className="sr-only">Work</h1>
 
       <div className="absolute inset-0 z-10">
         {projects.map((p, i) => (
-          <div key={p.id} className="reel-card absolute left-1/2 top-[34%] md:top-[42%] will-change-transform">
+          <div key={p.id} className="reel-card absolute left-1/2 top-[calc(50%-115px)] md:top-[47%] will-change-transform">
             <img src={p.image} alt="" loading={i < 2 ? "eager" : "lazy"}
-              className="block max-w-none w-[min(64vw,calc((100svh-190px)*0.36))] md:w-[min(27vw,44svh)] aspect-[3/4] object-cover object-top rounded-[1.75rem] shadow-[0_40px_80px_-30px_rgba(23,23,28,0.55)]" />
+              className="block max-w-none w-[min(64vw,calc((100svh-440px)*0.75))] md:w-[var(--pic)] aspect-[3/4] object-cover object-top rounded-[1.75rem] shadow-[0_40px_80px_-30px_rgba(23,23,28,0.55)]" />
           </div>
         ))}
       </div>
 
-      {projects.map((p, i) => {
-        const right = i % 2 === 0; // the words sit across from the card
-        return (
-          <div key={p.id} className="reel-words absolute inset-0 z-20 pointer-events-none" style={i ? { visibility: "hidden", opacity: 0 } : undefined}>
-            <div className={"absolute left-6 right-6 top-[calc(100%-262px)] md:top-[30%] md:w-[22vw] " + (right ? "md:left-auto md:right-[5vw]" : "md:left-[max(6.5vw,96px)] md:right-auto")}>
-              <p data-rise className="hidden md:block text-base xl:text-lg font-medium">{p.year}</p>
-              <p data-rise className="md:mt-3 text-base xl:text-lg leading-snug md:leading-relaxed text-pretty max-md:line-clamp-3">{firstSentence(p.description)}</p>
-              {(isSite(p.link) || isRepository(p.link)) && (
-                <a data-rise href={p.link} target="_blank" rel="noreferrer" className="pointer-events-auto mt-4 md:mt-6 inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-[#17171c] text-white font-semibold hover:bg-white hover:text-[#17171c] transition-colors">
-                  {isSite(p.link) ? `Visit ${p.title}` : "See the code"}<ArrowUpRight size={16} aria-hidden />
-                </a>
-              )}
-            </div>
-            <div className="absolute left-6 md:left-[max(6.5vw,96px)] right-6 bottom-[272px] md:bottom-[84px] pb-[0.5vh] md:pb-[1.5vh] overflow-hidden">
-              <h2 data-rise className="font-display font-black tracking-tighter leading-[0.95] whitespace-nowrap pb-[0.16em] text-[min(12vw,var(--fit))] md:text-[min(10.5vw,17vh,var(--fit))]" style={{ "--fit": `${155 / p.title.length}vw` } as React.CSSProperties}>{p.title}</h2>
-            </div>
+      {projects.map((p, i) => (
+        <div key={p.id} className="reel-words absolute inset-0 z-20 pointer-events-none" style={i ? { visibility: "hidden", opacity: 0 } : undefined}>
+          <div className="absolute left-6 right-6 top-[calc(100%-322px)] md:left-[calc(max(6.5vw,96px)+var(--pic)+5vw)] md:right-[4vw] md:top-[47%] md:-translate-y-1/2">
+            <h2 data-rise className="font-display font-black tracking-tighter leading-[0.95] whitespace-nowrap pb-[0.16em] text-[min(12vw,calc(var(--fit)*2))] md:text-[min(8vw,14vh,var(--fit))]" style={{ "--fit": `${78 / p.title.length}vw` } as React.CSSProperties}>{p.title}</h2>
+            <p data-rise className="hidden md:block mt-2 text-base xl:text-lg font-semibold">{p.category}, {p.year}</p>
+            <p data-rise className="md:mt-3 md:max-w-[34rem] text-base xl:text-lg leading-snug md:leading-relaxed text-pretty max-md:line-clamp-3">{firstSentence(p.description)}</p>
+            {(isSite(p.link) || isRepository(p.link)) && (
+              <a data-rise href={p.link} target="_blank" rel="noreferrer" className="pointer-events-auto mt-4 md:mt-6 inline-flex items-center gap-2 min-h-11 px-5 rounded-full bg-[#17171c] text-white font-semibold hover:bg-white hover:text-[#17171c] transition-colors">
+                {isSite(p.link) ? `Visit ${p.title}` : "See the code"}<ArrowUpRight size={16} aria-hidden />
+              </a>
+            )}
           </div>
-        );
-      })}
+        </div>
+      ))}
 
-      <p data-reel-autoplay className="invisible opacity-0 absolute z-30 top-[30px] md:top-[13vh] left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-2 rounded-full bg-[#17171c] text-white text-sm font-medium pointer-events-none">Playing by itself<span className="max-md:hidden">. Scroll to take over.</span></p>
       {/* Every project at a glance; press one to fly to it */}
-      <nav aria-label="All projects" data-reel-index className="reel-index absolute z-30 bottom-[34px] md:bottom-5 left-[100px] md:left-[max(6.5vw,96px)] right-0 md:right-[5vw] flex xl:grid xl:grid-flow-col xl:auto-cols-fr gap-4 xl:gap-3 overflow-x-auto xl:overflow-visible">
+      <p className="absolute z-30 left-6 md:left-[max(6.5vw,96px)] bottom-[92px] md:bottom-[124px] text-sm font-semibold pointer-events-none">Scroll, or pick a project</p>
+      <nav aria-label="All projects" data-reel-index className="reel-index absolute z-30 bottom-[34px] md:bottom-5 left-[100px] md:left-[max(6.5vw,96px)] right-0 md:right-[5vw] flex md:flex-wrap gap-4 md:gap-y-1 overflow-x-auto md:overflow-visible">
         {projects.map((p, i) => (
-          <button key={p.id} type="button" onClick={() => jump.current(i)} className="shrink-0 xl:shrink xl:min-w-0 min-h-12 flex flex-col text-left whitespace-nowrap xl:whitespace-normal text-sm xl:text-[13px] leading-tight">
+          <button key={p.id} type="button" onClick={() => jump.current(i)} className="shrink-0 min-h-12 flex flex-col text-left whitespace-nowrap text-sm leading-tight">
             <span aria-hidden className="block h-1 w-full mb-2 rounded-full overflow-hidden bg-[#17171c]/20"><i className="block h-full bg-[#17171c] origin-left" style={{ transform: "scaleX(0)" }} /></span>
             {p.title}
           </button>

@@ -121,10 +121,10 @@ export const VenturesRail = ({ ventures }: { ventures: RailVenture[] }) => {
   return (
     <section ref={sectionRef} aria-label="Ventures"
       className="border-t border-white/5 overflow-hidden h-[100svh] min-h-[600px] flex flex-col justify-center pt-20">
-      <div className="px-4 sm:px-6 lg:pl-28 lg:pr-12 mb-9 lg:mb-8 flex items-end justify-between gap-8">
-        <h2 className="text-5xl xl:text-6xl font-display font-bold tracking-tight leading-none">Ventures</h2>
-        <div className="flex items-center gap-8">
-          <div className="w-16 sm:w-40 h-[2px] rounded-full bg-white/15 overflow-hidden">
+      <div className="px-4 sm:px-6 lg:pl-28 lg:pr-12 mb-9 lg:mb-8 flex items-end justify-between gap-5 sm:gap-8">
+        <h2 className="text-4xl min-[440px]:text-5xl xl:text-6xl font-display font-bold tracking-tight leading-none">Ventures</h2>
+        <div className="flex items-center gap-5 sm:gap-8">
+          <div className="w-12 sm:w-40 h-[2px] rounded-full bg-white/15 overflow-hidden">
             <div ref={barRef} className="h-full w-full bg-white origin-left" />
           </div>
           <Link to="/work" className="group flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-semibold text-white/80 hover:text-white transition-colors">

@@ -18,11 +18,9 @@ import {
   Mail,
   ArrowRight,
   Volume2,
-  VolumeX,
   Plus,
   ArrowUpRight,
   Menu,
-  X,
   Play,
   Navigation,
   Film,
@@ -70,7 +68,10 @@ import { StoryTimeline } from "./StoryTimeline";
 import { StoryEnding } from "./StoryEnding";
 import { SocialFan } from "./SocialFan";
 import { WorkReel } from "./WorkReel";
+import { Toolbox } from "./Toolbox";
 import { NotFound } from "./NotFound";
+import { MusicPlayer, quietSiteMusic } from "./MusicPlayer";
+import { MobileMenu } from "./MobileMenu";
 import { VenturesRail } from "./VenturesRail";
 import { resetScroll, setScrollLocked, useSmoothScroll } from "./smoothScroll";
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
@@ -88,9 +89,9 @@ const DATA = {
   location: "Accra, Ghana",
   summary: "Mastercard Foundation Scholar and Ashesi University graduate. Building AI systems, health technology, and ventures for the African market.",
   profileImage: "/images/portrait.webp",
-  altImage: "https://res.cloudinary.com/dimixdrfu/image/upload/v1777663921/_6__1497_aegxhm.jpg",
-  photo3: "https://res.cloudinary.com/dimixdrfu/image/upload/v1777663930/Professional_photo_wbytnz.jpg",
-  photo4: "https://res.cloudinary.com/dimixdrfu/image/upload/v1777663495/32f0e4ab-3f0d-4c99-a92a-ebdd7a8e32f8.png",
+  altImage: "/images/portrait-2.webp",
+  photo3: "/images/portrait-3.webp",
+  photo4: "/images/portrait-4.webp",
   contact: {
     email: "roselinetsatsu@gmail.com",
     github: "https://github.com/Rose-Alice18/",
@@ -166,11 +167,31 @@ const DATA = {
       tech: ["TypeScript"]
     },
     {
+      id: "bashco",
+      title: "BashcoFreeze",
+      category: "AgriTech · Venture Pitch",
+      description: "A cold storage idea to stop harvests going to waste, which won second place at an international convening of Mastercard Foundation Scholars. Pitched at the Lancaster Hotel.",
+      image: "/images/story/bashcofreeze.webp",
+      link: "",
+      year: "2025",
+      tech: []
+    },
+    {
+      id: "agent-mrika",
+      title: "Agent Mrika",
+      category: "AI Agents · Research",
+      description: "An AI agent that replies to customers for small businesses on WhatsApp and Instagram. It got 48 of 51 test cases right and was selected for NCUR 2026.",
+      image: "/images/work/agent-mrika.svg",
+      link: "",
+      year: "2026",
+      tech: []
+    },
+    {
       id: "laundry",
       title: "LaundroSphere",
       category: "Systems Design · Web App",
       description: "Full-stack laundry management and booking platform connecting customers with service providers. Seamless bookings, secure payments, and a transparent feedback mechanism — increased user engagement by 10%.",
-      image: "https://images.unsplash.com/photo-1567113463300-102a7eb3cb26?auto=format&fit=crop&q=80&w=1200",
+      image: "/images/work/laundrosphere.webp",
       link: "https://github.com/Rose-Alice18/LaundroSphere",
       year: "2024",
       tech: ["React", "Node.js", "PostgreSQL"]
@@ -180,7 +201,7 @@ const DATA = {
       title: "ChatChain AI",
       category: "Blockchain · Web3",
       description: "Decentralised chat application built on the Internet Computer (ICP) using Motoko canisters. Real-time messaging, Internet Identity authentication, and fully on-chain persistent storage — a truly serverless messaging platform.",
-      image: "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&q=80&w=1200",
+      image: "/images/work/chatchain.webp",
       link: "https://github.com/Rose-Alice18/ChatChain",
       year: "2024",
       tech: ["Motoko", "ICP", "Blockchain"]
@@ -190,7 +211,7 @@ const DATA = {
       title: "Scrib",
       category: "EdTech · Mobile AI",
       description: "AI study tool that turns lecture audio into full study packages automatically. Record or upload audio — the app transcribes it and generates structured notes, summaries, and flashcards. Attach whiteboard photos and get push notifications when your notes are ready.",
-      image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&q=80&w=1200",
+      image: "/images/work/scrib.webp",
       link: "https://github.com/Rose-Alice18/",
       year: "2025",
       tech: ["Flutter", "AI", "Speech-to-Text"]
@@ -200,7 +221,7 @@ const DATA = {
       title: "PharmaVault",
       category: "Systems Design · UML",
       description: "Mobile pharmacy e-commerce system covering customer, pharmacist, and admin actors. Supply chain management, prescription handling, and customer medication management — fully documented with UML use case and flow diagrams.",
-      image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=1200",
+      image: "/images/work/pharmavault.webp",
       link: "https://github.com/Rose-Alice18/PharmaVault-Mobile-App",
       year: "2024",
       tech: ["System Design", "UML"]
@@ -210,7 +231,7 @@ const DATA = {
       title: "Fit Inspire",
       category: "Mobile · HealthTech",
       description: "Gym management and motivation app for admins, members, and trainers. Book trainers, log workouts, track progress, and stay consistent with personalised fitness goals — built to support healthier lifestyles through accountability.",
-      image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&q=80&w=1200",
+      image: "/images/work/fit-inspire.webp",
       link: "https://github.com/Rose-Alice18/Fit_Inspire_gym",
       year: "2024",
       tech: ["Flutter", "Firebase"]
@@ -220,17 +241,37 @@ const DATA = {
       title: "Doctor AI",
       category: "HealthTech · AI",
       description: "AI-powered medical consultation assistant using speech-to-text for patients with disabilities or limited physical strength — voice-driven access to medical guidance, removing the barrier of typing for vulnerable users.",
-      image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=1200",
+      image: "/images/work/doctor-ai.webp",
       link: "https://github.com/Rose-Alice18/",
       year: "2024",
       tech: ["Python", "Speech-to-Text", "AI"]
+    },
+    {
+      id: "lylu-summary",
+      title: "Lylu Summary Agent",
+      category: "AI Agents · Voice",
+      description: "Records a conversation, writes down who said what, and turns it into a short summary report. Built with AssemblyAI, LangGraph and OpenAI.",
+      image: "/images/work/lylu-summary.svg",
+      link: "https://github.com/Rose-Alice18/Lylu_Summary_Agent",
+      year: "2025",
+      tech: []
+    },
+    {
+      id: "sports",
+      title: "Sports Prediction",
+      category: "Machine Learning",
+      description: "A machine learning app that predicts football player ratings from their age, stamina, dribbling and other skills. Trained with XGBoost and scikit-learn.",
+      image: "/images/work/sports-prediction.svg",
+      link: "https://github.com/Rose-Alice18/ROSELINE_TSATSU_SPortsPredictions",
+      year: "2024",
+      tech: []
     },
     {
       id: "josephine",
       title: "Josephine Hutte MS",
       category: "AI · Dashboard",
       description: "AI-powered automatic management dashboard for hospitality operations — streamlining bookings, staff coordination, and real-time operational analytics in a single intelligent interface.",
-      image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=1200",
+      image: "/images/work/josephine-hutte.webp",
       link: "https://github.com/Rose-Alice18/",
       year: "2025",
       tech: ["AI", "Python", "Dashboard"]
@@ -240,7 +281,7 @@ const DATA = {
       title: "Ghana.GOV",
       category: "IS Project Management",
       description: "Led end-to-end project management for a government digital platform redesign — structured workstreams, coordinated cross-functional teams, and delivered comprehensive project documentation as a capstone IS Project Management case.",
-      image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80&w=1200",
+      image: "/images/work/ghana-gov.webp",
       link: "https://github.com/Rose-Alice18/",
       year: "2024",
       tech: ["Project Management", "System Design"]
@@ -250,7 +291,7 @@ const DATA = {
       title: "BreathTrack AI",
       category: "HealthTech · AI",
       description: "AI-powered respiratory health monitoring application — tracks breathing patterns and provides real-time insights to support respiratory wellness and early detection of irregularities.",
-      image: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&q=80&w=1200",
+      image: "/images/work/breathtrack.webp",
       link: "https://github.com/Rose-Alice18/",
       year: "2024",
       tech: ["Python", "AI", "Health"]
@@ -260,7 +301,7 @@ const DATA = {
       title: "Recipe Sharing",
       category: "Frontend Development",
       description: "Full-featured recipe platform — Login, Sign Up, landing page, and a recipe feed with search and grid layout. Focused on solid semantic HTML structure and responsive CSS fundamentals.",
-      image: "https://images.unsplash.com/photo-1466637574441-749b8f19452f?auto=format&fit=crop&q=80&w=1200",
+      image: "/images/work/recipes.webp",
       link: "https://github.com/Rose-Alice18/Recipe_Sharing_Platform",
       year: "2023",
       tech: ["HTML", "CSS", "JavaScript"]
@@ -430,64 +471,6 @@ const CursorTrail = () => {
         </motion.div>
       </div>
     </div>
-  );
-};
-
-const MusicPlayer = () => {
-  const [playing, setPlaying] = useState(false);
-  const [isReady, setIsReady] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  useEffect(() => {
-    // Using a more reliable direct MP3 link
-    const audio = new Audio("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3");
-    audio.loop = true;
-    audio.volume = 0.2;
-    audioRef.current = audio;
-
-    const handleCanPlay = () => setIsReady(true);
-    audio.addEventListener("canplaythrough", handleCanPlay);
-
-    return () => {
-      audio.removeEventListener("canplaythrough", handleCanPlay);
-      audio.pause();
-      audioRef.current = null;
-    };
-  }, []);
-
-  const toggle = () => {
-    if (!audioRef.current || !isReady) return;
-
-    if (playing) {
-      audioRef.current.pause();
-      setPlaying(false);
-    } else {
-      // Browsers allow playback after the first user interaction (this click)
-      audioRef.current.play()
-        .then(() => setPlaying(true))
-        .catch(() => setPlaying(false)); // browser policy blocked it — stay muted
-    }
-  };
-
-  return (
-    <button 
-      onClick={toggle}
-      disabled={!isReady}
-      className={cn(
-        "site-chrome fixed bottom-8 left-8 z-50 p-4 rounded-full border transition-all duration-500 backdrop-blur-sm",
-        !isReady && "opacity-0 scale-90",
-        playing ? "bg-white text-black border-white shadow-[0_0_20px_rgba(255,255,255,0.3)]" : "border-white/20 text-white/50 hover:border-white/50"
-      )}
-    >
-      {playing ? (
-        <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
-          <Volume2 size={20} />
-        </motion.div>
-      ) : (
-        <VolumeX size={20} />
-      )}
-      <span className="sr-only">Toggle Atmosphere</span>
-    </button>
   );
 };
 
@@ -697,7 +680,17 @@ const SocialRail = () => (
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(scrollY > 24);
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => removeEventListener("scroll", onScroll);
+  }, []);
+  // On phones the page fades out behind the menu. The Story page has its own colours and does this itself.
+  const shaded = scrolled && location.pathname !== "/about";
 
   const navItems = [
     { label: "Know Me", path: "/" },
@@ -709,7 +702,7 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="site-chrome fixed top-0 w-full z-[100] px-6 py-8 md:px-12 flex justify-between items-center pointer-events-none">
+      <nav data-shade={shaded || undefined} className="site-chrome site-nav fixed top-0 w-full z-[100] px-6 py-8 md:px-12 flex justify-between items-center pointer-events-none">
         <Link to="/" className="pointer-events-auto font-display font-black text-2xl tracking-tighter mix-blend-difference">
           ROSE<br /><span className="opacity-20">TSATSU</span>
         </Link>
@@ -737,6 +730,7 @@ const Navbar = () => {
 
         <button 
           onClick={() => setIsOpen(true)}
+          aria-label="Open the menu"
           className="md:hidden pointer-events-auto p-2 text-white"
         >
           <Menu size={24} />
@@ -745,36 +739,8 @@ const Navbar = () => {
 
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, clipPath: "circle(0% at 90% 10%)" }}
-            animate={{ opacity: 1, clipPath: "circle(150% at 90% 10%)" }}
-            exit={{ opacity: 0, clipPath: "circle(0% at 90% 10%)" }}
-            transition={{ duration: 0.8, ease: [0.77, 0, 0.175, 1] }}
-            className="fixed inset-0 z-[110] bg-white text-black p-12 flex flex-col justify-center gap-8"
-          >
-            <button onClick={() => setIsOpen(false)} className="absolute top-8 right-6 p-2 text-black">
-              <X size={32} />
-            </button>
-            {navItems.map((item, i) => (
-              <motion.div key={item.path} initial={{ opacity: 0, x: -50 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.1 + 0.4 }}>
-                <Link to={item.path} onClick={() => setIsOpen(false)} className="text-7xl font-display font-black tracking-tighter leading-none hover:italic transition-all">
-                  {item.label}
-                </Link>
-              </motion.div>
-            ))}
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}
-              className="flex gap-6 mt-auto pt-10 border-t border-black/10">
-              {SOCIALS.map((s) => {
-                const Icon = SOCIAL_ICONS[s.icon];
-                return (
-                  <a key={s.label} href={s.url} target="_blank" rel="noreferrer" title={s.label}
-                    className="text-black/40 hover:text-black transition-colors">
-                    <Icon size={18} />
-                  </a>
-                );
-              })}
-            </motion.div>
-          </motion.div>
+          <MobileMenu items={navItems} onClose={() => setIsOpen(false)}
+            socials={SOCIALS.map(s => { const Icon = SOCIAL_ICONS[s.icon]; return { label: s.label, url: s.url, icon: <Icon size={18} /> }; })} />
         )}
       </AnimatePresence>
     </>
@@ -1131,7 +1097,7 @@ const Home = () => {
               ].map((s, i) => (
                 <div key={s.label}
                   className={cn(
-                    "py-5 lg:py-2 px-4 flex flex-col items-center justify-between text-center",
+                    "py-5 lg:py-2 px-1 sm:px-4 flex flex-col items-center justify-between text-center",
                     i % 2 === 1 && "border-l border-white/[0.07]",
                     i >= 2 && "border-t border-white/[0.07] lg:border-t-0",
                     i > 0 && "lg:border-l lg:border-white/[0.07]",
@@ -1140,7 +1106,7 @@ const Home = () => {
                     {s.val}
                     {s.plus && <span className="text-3xl md:text-5xl leading-none mt-1 md:mt-2 opacity-50">+</span>}
                   </div>
-                  <div className="flex items-center justify-center gap-2.5">
+                  <div className="flex items-center justify-center gap-1.5 sm:gap-2.5">
                     <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: s.dot }} />
                     <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/40 whitespace-nowrap">{s.label}</p>
                   </div>
@@ -1415,24 +1381,7 @@ const Work = () => {
       </div>
 
       {/* ── SKILLS ── */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12 pt-16 md:pt-20 pb-24 md:pb-28 border-t border-white/[0.05]">
-        <h2 className="text-4xl md:text-6xl font-display font-black tracking-tight mb-12">What I Work With</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-          {[
-            { category: "Languages",  items: ["Python", "TypeScript", "JavaScript", "SQL", "Dart"] },
-            { category: "Frameworks", items: ["React", "Next.js", "Flutter", "Node.js", "FastAPI"] },
-            { category: "Data & AI",  items: ["PostgreSQL", "MySQL", "RAG", "LLM APIs", "Alembic"] },
-            { category: "Tools",      items: ["Docker", "Figma", "Git", "Vite", "Tailwind CSS"] },
-          ].map((cat) => (
-            <div key={cat.category}>
-              <h3 className="font-semibold mb-3">{cat.category}</h3>
-              <ul className="space-y-2">
-                {cat.items.map((item) => <li key={item} className="text-white/70">{item}</li>)}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
+      <Toolbox />
     </PageTransition>
   );
 };
@@ -1440,6 +1389,7 @@ const Work = () => {
 // ── BEYOND THE CODE: WEB AUDIO ENGINE ──
 let _audioCtx: AudioContext | null = null;
 function getAudioCtx(): AudioContext {
+  quietSiteMusic();
   if (!_audioCtx) _audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
   if (_audioCtx.state === "suspended") _audioCtx.resume();
   return _audioCtx;
@@ -1857,6 +1807,7 @@ const BeyondTheCode = () => {
     if (themePlaying && i === trackIdx) { stopCinemaAudio(); return; }
     stopCinemaAudio();
     setTrackIdx(i);
+    quietSiteMusic();
     const a = new Audio(t.url);
     a.volume = 0.55;
     a.onended = () => setThemePlaying(false);
@@ -2966,6 +2917,7 @@ export default function App() {
   const [showIntro, setShowIntro] = useState(() => {
     if (typeof window === "undefined") return false;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    if (new URLSearchParams(location.search).has("intro")) return true; // add ?intro to the address to watch it again
     return !sessionStorage.getItem("ros-intro-seen");
   });
   const finishIntro = () => {
@@ -2987,13 +2939,13 @@ export default function App() {
 
         <AnimatedRoutes />
 
-        <footer className="w-full px-4 sm:px-6 py-10 md:py-14 mt-10 md:mt-16 border-t border-white/5 opacity-20 hover:opacity-100 transition-opacity">
+        <footer className="w-full px-4 sm:px-6 pt-10 pb-28 md:py-14 mt-10 md:mt-16 border-t border-white/5 opacity-70 md:opacity-20 hover:opacity-100 transition-opacity">
            <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row justify-between items-center gap-6 md:gap-12 text-center md:text-left">
               <div className="flex flex-col gap-2">
                  <p className="text-[10px] font-bold uppercase tracking-[0.4em]">Roseline Dzidzeme Tsatsu</p>
                  <p className="text-[9px] font-bold uppercase tracking-[0.4em] opacity-40">Developer • Accra</p>
               </div>
-              <div className="flex gap-12">
+              <div className="flex flex-wrap justify-center gap-x-8 gap-y-3 md:gap-12">
                  <a href={DATA.contact.github} target="_blank" rel="noreferrer" className="text-[9px] font-bold uppercase tracking-[0.4em] hover:text-white transition-colors">GitHub</a>
                  <a href={DATA.contact.linkedin} target="_blank" rel="noreferrer" className="text-[9px] font-bold uppercase tracking-[0.4em] hover:text-white transition-colors">LinkedIn</a>
                  <a href={`mailto:${DATA.contact.email}`} className="text-[9px] font-bold uppercase tracking-[0.4em] hover:text-white transition-colors">Connect</a>
