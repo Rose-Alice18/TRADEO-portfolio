@@ -10,6 +10,10 @@ Vite + React 19 + Tailwind v4 portfolio. Almost everything is in `src/App.tsx` (
 
 The phone menu is `src/MobileMenu.tsx` (white, no pink: she asked; the current page is in the thin serif); its sizes follow the screen so nothing is cut off.
 
+The music button must always be in sight on phones (she thought it was missing when it hid on scroll). Nothing may depend on hover alone: phones have none (`src/FramePortraits.tsx`).
+
+**Project stories** (`src/ProjectStory.tsx`, at /work/perpway, /work/agent-mrika, /work/saynest) use only facts from her CV. **CV:** `public/Roseline-Tsatsu-CV.pdf`, no phone number. **Kind words from others:** only words the person really wrote or approved; never write a quote and publish it under a real name.
+
 ## Name: get this right
 - Her name is **Roseline Tsatsu** (or **Rose Tsatsu**). Always first name first: ROSELINE, then TSATSU. Never surname first.
 - Full name: **Roseline Dzidzeme Tsatsu**. Nav logo reads "ROSE / TSATSU".

@@ -105,6 +105,29 @@ html[data-light] button.site-chrome {
   }
 }
 
+/* The two portraits on the home page (FramePortraits.tsx): no mouse, so they light up as they are scrolled to */
+.frame-caption {
+  display: none;
+}
+@media (max-width: 767px), (hover: none) {
+  .frame-word {
+    display: none;
+  }
+  .frame-caption {
+    display: flex;
+  }
+  .frame-caption > * {
+    opacity: 0.75;
+    transition: opacity 0.6s;
+  }
+  .frame[data-on] .frame-caption > * {
+    opacity: 1;
+  }
+  .frame[data-on] img {
+    filter: none;
+  }
+}
+
 /* Story film (StoryFilm.tsx) */
 .film-caption {
   position: absolute;

@@ -31,7 +31,8 @@ import {
   HeartHandshake,
   Star,
   Pause,
-  RotateCcw
+  RotateCcw,
+  ArrowDown,
 } from "lucide-react";
 import {
   SiReact,
@@ -72,6 +73,8 @@ import { Toolbox } from "./Toolbox";
 import { NotFound } from "./NotFound";
 import { MusicPlayer, quietSiteMusic } from "./MusicPlayer";
 import { MobileMenu } from "./MobileMenu";
+import { FramePortraits } from "./FramePortraits";
+import { ProjectStory, STORIES } from "./ProjectStory";
 import { VenturesRail } from "./VenturesRail";
 import { resetScroll, setScrollLocked, useSmoothScroll } from "./smoothScroll";
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
@@ -892,6 +895,7 @@ const TITLES: Record<string, string> = {
   "/about": "My story · Roseline Tsatsu",
   "/beyond": "Beyond the code · Roseline Tsatsu",
   "/contact": "Connect · Roseline Tsatsu",
+  ...Object.fromEntries(Object.entries(STORIES).map(([id, s]) => [`/work/${id}`, `${s.name} · Roseline Tsatsu`])),
 };
 
 const AnimatedRoutes = () => {
@@ -910,6 +914,7 @@ const AnimatedRoutes = () => {
         <Routes location={location}>
           <Route path="/" element={<Home />} />
           <Route path="/work" element={<Work />} />
+          {Object.keys(STORIES).map(id => <React.Fragment key={id}><Route path={`/work/${id}`} element={<PageTransition><ProjectStory id={id} /></PageTransition>} /></React.Fragment>)}
           <Route path="/about" element={<TimelinePage />} />
           <Route path="/beyond" element={<BeyondTheCode />} />
           <Route path="/contact" element={<Connect />} />
@@ -1012,6 +1017,13 @@ const ClassicHero = () => {
       </div>
   );
 };
+
+// To change the CV, replace the file in public/ and keep its name. It never carries her phone number.
+const CvLink = () => (
+  <a href="/Roseline-Tsatsu-CV.pdf" download className="inline-flex items-center gap-2 min-h-11 font-semibold text-white/85 hover:text-white underline underline-offset-[6px] decoration-white/35 hover:decoration-white transition-colors">
+    Download my CV<ArrowDown size={16} aria-hidden />
+  </a>
+);
 
 const Home = () => {
   const quoteRef = useRef<HTMLDivElement>(null);
@@ -1139,40 +1151,11 @@ const Home = () => {
       <SocialFan socials={SOCIALS} icons={SOCIAL_ICONS} />
 
       {/* ── VISIONS IN FRAME ── */}
-      <section className="mb-24 md:mb-32">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-          <motion.div
-            whileHover={{ scale: 0.98 }}
-            className="relative aspect-square rounded-[4rem] overflow-hidden group cursor-none"
-          >
-            <img
-              src={DATA.profileImage}
-              alt="Portrait 1"
-              className="w-full h-full object-cover object-top transition-transform duration-[3s] group-hover:scale-125 grayscale group-hover:grayscale-0"
-            />
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
-              <p className="text-white font-display font-black text-5xl tracking-tighter">CREATIVE</p>
-            </div>
-          </motion.div>
-          <motion.div
-            whileHover={{ scale: 0.98 }}
-            className="relative aspect-square rounded-[4rem] overflow-hidden group cursor-none mt-24 md:mt-48"
-          >
-            <img
-              src={DATA.altImage}
-              alt="Portrait 2"
-              className="w-full h-full object-cover transition-transform duration-[3s] group-hover:scale-125 grayscale group-hover:grayscale-0"
-            />
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
-              <p className="text-white font-display font-black text-5xl tracking-tighter">DEVELOPER</p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      <FramePortraits />
 
       {/* ── SECTION 5: TECH STACK TICKER ── */}
       <section className="overflow-hidden py-12 md:py-20 border-y border-white/5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.4em] opacity-20 text-center mb-10 md:mb-14">Core Stack · {DATA.stack.length} Technologies</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.4em] opacity-20 text-center mb-10 md:mb-14">Core Stack</p>
         <div className="flex gap-12 md:gap-24 items-center">
           <motion.div
             animate={{ x: ["0%", "-50%"] }}
@@ -1213,6 +1196,7 @@ const Home = () => {
             Get In Touch
             <ArrowRight size={14} />
           </Link>
+          <div className="mt-6"><CvLink /></div>
         </div>
       </section>
 
@@ -1293,6 +1277,7 @@ const VenturesAccordion = () => {
                     <p className="text-xs text-white/35 leading-relaxed max-w-md mb-4 line-clamp-2">{v.description}</p>
                     <div className="flex items-center justify-between pt-3 border-t border-white/10">
                       <span className="font-mono text-[9px] uppercase tracking-[0.4em] text-white/30">{v.year}</span>
+                      {STORIES[v.id] && <Link to={`/work/${v.id}`} className="ml-auto mr-5 text-sm font-semibold text-white/80 hover:text-white underline underline-offset-4">Read the story</Link>}
                       {v.url !== "#" && (
                         <a href={v.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}
                           className="w-9 h-9 rounded-full flex items-center justify-center hover:scale-110 transition-transform"
@@ -1345,6 +1330,7 @@ const VenturesAccordion = () => {
                       <p className="text-xs text-white/35 leading-relaxed mb-4">{v.description}</p>
                       <div className="flex items-center justify-between pt-3 border-t border-white/10">
                         <span className="font-mono text-[9px] uppercase tracking-[0.4em] text-white/30">{v.year}</span>
+                        {STORIES[v.id] && <Link to={`/work/${v.id}`} onClick={e => e.stopPropagation()} className="ml-auto mr-5 text-sm font-semibold text-white/85 underline underline-offset-4">Read the story</Link>}
                         {v.url !== "#" && (
                           <a href={v.url} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()}
                             className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em]"
@@ -1369,7 +1355,7 @@ const Work = () => {
   return (
     <PageTransition>
 
-      <WorkReel projects={DATA.projects} />
+      <WorkReel projects={DATA.projects} stories={Object.keys(STORIES)} />
 
       {/* ── VENTURES ── */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-12 pt-16 md:pt-20 pb-6 md:pb-8 border-t border-white/[0.05]">
@@ -2876,6 +2862,8 @@ const Connect = () => {
             </span>
           </button>
         </motion.div>
+
+        <div className="-mt-8 md:-mt-10 mb-16 md:mb-20"><CvLink /></div>
 
         {/* Social grid */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="mb-16 md:mb-20">
